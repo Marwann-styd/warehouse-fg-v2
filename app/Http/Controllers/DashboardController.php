@@ -185,9 +185,25 @@ class DashboardController extends Controller
             ],
         ];
 
+        // Ringkasan pergerakan per Kode SKU
+        $skuSummary = $logs->whereNotNull('product_id')
+            ->groupBy('product_id')
+            ->map(function ($items) {
+                $product = $items->first()->product;
+                return [
+                    'sku_code' => $product->sku_code,
+                    'name' => $product->name,
+                    'in_pallets' => $items->where('type', 'IN')->sum('pallet_qty'),
+                    'in_cartons' => $items->where('type', 'IN')->sum('carton_qty'),
+                    'out_pallets' => $items->where('type', 'OUT')->sum('pallet_qty'),
+                    'out_cartons' => $items->where('type', 'OUT')->sum('carton_qty'),
+                ];
+            })
+            ->sortBy('sku_code');
+
         $status = WarehouseStatus::first();
 
-        return view('reports.index', compact('logs', 'status', 'startDate', 'endDate', 'shift', 'shiftSummary'));
+        return view('reports.index', compact('logs', 'status', 'startDate', 'endDate', 'shift', 'shiftSummary', 'skuSummary'));
     }
 
     public function exportReportsCsv(Request $request)

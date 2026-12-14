@@ -64,6 +64,45 @@
         @endforeach
     </div>
 
+    <!-- Rekap per Kode SKU -->
+    @if ($skuSummary->isNotEmpty())
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mb-6 overflow-x-auto">
+            <h2 class="text-base font-extrabold text-slate-800 mb-3">📦 Ringkasan Pergerakan per Kode SKU</h2>
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b-2 border-slate-200 text-xs uppercase text-slate-500">
+                        <th class="py-2.5 px-3">Kode SKU</th>
+                        <th class="py-2.5 px-3">Nama Produk</th>
+                        <th class="py-2.5 px-3 text-right">Masuk (Pallet / Ktn)</th>
+                        <th class="py-2.5 px-3 text-right">Keluar (Pallet / Ktn)</th>
+                        <th class="py-2.5 px-3 text-right">Selisih Bersih</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach ($skuSummary as $item)
+                        @php $net = $item['in_pallets'] - $item['out_pallets']; @endphp
+                        <tr>
+                            <td class="py-2.5 px-3 font-mono font-bold text-xs">{{ $item['sku_code'] }}</td>
+                            <td class="py-2.5 px-3 text-xs">{{ $item['name'] }}</td>
+                            <td class="py-2.5 px-3 text-right text-emerald-600 font-bold">
+                                +{{ $item['in_pallets'] }} plt <span
+                                    class="text-slate-400 font-normal text-xs">({{ $item['in_cartons'] }} ktn)</span>
+                            </td>
+                            <td class="py-2.5 px-3 text-right text-amber-600 font-bold">
+                                -{{ $item['out_pallets'] }} plt <span
+                                    class="text-slate-400 font-normal text-xs">({{ $item['out_cartons'] }} ktn)</span>
+                            </td>
+                            <td
+                                class="py-2.5 px-3 text-right font-extrabold {{ $net >= 0 ? 'text-slate-800' : 'text-rose-600' }}">
+                                {{ $net >= 0 ? '+' . $net : $net }} plt
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+
     <!-- Tabel Detail Log -->
     <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
