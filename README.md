@@ -1,72 +1,101 @@
-# WMS Pallet Monitor v2 — Gudang Finished Goods P2
+<div align="center">
 
-Sistem Monitoring Ketersediaan Fisik Pallet dan Kapasitas Ruang Penyimpanan berbasis web yang dibangun menggunakan **Laravel** dan **PostgreSQL**, dirancang khusus untuk menyederhanakan alur operasional harian **Gudang Finished Goods P2**.
+  <h1>📦 WMS Pallet Monitor v2 — Gudang Finished Goods P2</h1>
+  <p>
+    <strong>Sistem Monitoring Ketersediaan Fisik Pallet & Kapasitas Ruang Gudang Real-Time</strong><br />
+    Dirancang ramping, cepat, dan akurat untuk operasional harian <strong>Gudang Finished Goods P2</strong>.
+  </p>
 
----
+  <p>
+    <img src="https://img.shields.io/badge/Laravel-11.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel" />
+    <img src="https://img.shields.io/badge/PostgreSQL-Database-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-UI-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/Timezone-WIB_(Asia%2FJakarta)-10B981?style=for-the-badge" alt="Timezone" />
+  </p>
 
-## Latar Belakang Pengembangan (v1 → v2)
-
-Pada versi awal (`warehouse-fg`), sistem dirancang dengan cakupan multi-gudang dan pemetaan slot rak yang kompleks sehingga kurang praktis untuk kebutuhan operasional harian di **Gudang P2**. Berdasarkan hasil evaluasi dan masukan dari *Project Supervisor*, **v2** dibangun ulang secara fokus dan ramping untuk menjawab kebutuhan utama lapangan:
-
-1. **Dual-Check Kecukupan Harian:** Memastikan dua syarat utama sebelum barang masuk — ketersediaan **fisik papan pallet kosong** dan **sisa kapasitas slot ruang Gudang P2**.
-2. **Kalkulator Simulasi Otomatis:** Menghitung kebutuhan pallet secara instan baik dari jumlah pallet langsung maupun konversi otomatis dari jumlah karton/dus berdasarkan standar masing-masing Kode SKU.
-3. **Manajemen Aset Dinamis:** Memudahkan Supervisor menyesuaikan total aset fisik pallet P2 saat terjadi pengadaan baru, kerusakan (*bad stock*), perbaikan (*repair*), maupun pemusnahan (*afkir*).
-4. **Serah Terima Shift & Laporan:** Pencatatan transaksi berbasis shift kerja (**Shift 1, Shift 2, Shift 3**) lengkap dengan ringkasan serah terima, cetak laporan, dan ekspor ke format **CSV/Excel**.
-
----
-
-## Fitur Utama
-
-- **Dashboard Monitoring Real-Time:** Menampilkan sisa fisik pallet siap pakai, sisa kapasitas ruang P2 (beserta persentase okupansi), serta akumulasi barang masuk dan keluar hari ini.
-- **Simulasi Cek Kecukupan & Auto-Convert SKU:** Indikator status **AMAN (Hijau)** atau **TIDAK CUKUP (Merah)** secara *real-time* sebelum barang masuk dicatat.
-- **Pencatatan Aktivitas Gudang P2:** Mendukung pencatatan Barang Masuk (`IN`), Barang Keluar (`OUT`), Tambah Aset Pallet Baru (`ADD_PALLET`), Pallet Rusak (`DAMAGED`), Perbaikan (`REPAIR`), dan Afkir (`DISPOSE`) dengan fitur *auto-rollback* jika log dibatalkan.
-- **Role-Based Access Control (RBAC):** Pemisahan hak akses antara **Petugas Lapangan** (operasional harian & laporan) dan **Supervisor / Admin** (pengaturan aset pallet, kapasitas maksimal, impor massal SKU CSV, dan manajemen akun).
-- **Rekap & Ekspor Laporan:** Filter per rentang tanggal dan shift kerja, ringkasan serah terima antar shift, rekap pergerakan per SKU, serta ekspor langsung ke file `.csv`.
+</div>
 
 ---
 
-## Teknologi yang Digunakan
+## 🎯 Latar Belakang Pengembangan (`v1` ➔ `v2`)
 
-- **Backend:** PHP 8.2+ / Laravel Framework
+Pada versi awal (`warehouse-fg`), sistem dirancang dengan cakupan multi-gudang dan pemetaan slot rak yang kompleks sehingga kurang praktis untuk alur kerja cepat di **Gudang P2**. Berdasarkan hasil evaluasi dan masukan dari **Project Supervisor**, **v2** dibangun ulang secara fokus untuk menjawab kebutuhan inti lapangan:
+
+| Aspek | Versi Awal (`v1`) | WMS Pallet Monitor (`v2` — Gudang P2) |
+| :--- | :--- | :--- |
+| **Fokus Gudang** | Multi-gudang umum | **Spesifik Gudang Finished Goods P2** |
+| **Validasi Stok** | Hanya cek slot rak | **Dual-Check (Fisik Pallet Kosong + Sisa Slot Ruang P2)** |
+| **Kalkulasi Masuk** | Input manual | **Kalkulator Simulasi & Auto-Convert Karton ➔ Pallet per SKU** |
+| **Manajemen Aset** | Statis | **Dinamis (Pengadaan Baru, Bad Stock, Repair, Afkir)** |
+| **Operasional Shift** | Belum terpisah | **Terintegrasi Shift 1, 2, 3 + Ringkasan Serah Terima & Export CSV** |
+
+---
+
+## ✨ Fitur Utama
+
+- **📊 Dashboard Monitoring Real-Time**
+  Memantau sisa fisik pallet siap pakai, sisa kapasitas slot ruang P2 (lengkap dengan *progress bar* okupansi), serta akumulasi barang masuk dan keluar harian.
+- **🔍 Simulasi Kecukupan & Auto-Convert SKU**
+  Indikator status **🟢 AMAN** atau **🔴 TIDAK CUKUP** secara instan sebelum barang masuk dicatat, baik melalui input jumlah pallet langsung maupun konversi otomatis dari jumlah dus/karton SKU.
+- **⚡ Pencatatan Aktivitas & Auto-Rollback**
+  Mendukung transaksi `IN` (Masuk), `OUT` (Keluar), `ADD_PALLET` (Pengadaan Baru), `DAMAGED` (Pallet Rusak), `REPAIR` (Perbaikan), dan `DISPOSE` (Afkir) dengan pengembalian stok otomatis jika log dibatalkan.
+- **🔐 Role-Based Access Control (RBAC)**
+  - **Petugas Lapangan:** Input pergerakan harian per shift, simulasi kecukupan, dan cetak/ekspor laporan.
+  - **Supervisor / Admin:** Pengaturan kapasitas gudang, *stock opname* aset pallet, impor massal SKU via CSV, dan manajemen akun pengguna.
+- **📑 Rekap Laporan, Serah Terima Shift & Export CSV**
+  Filter berdasarkan rentang tanggal dan shift kerja (`Shift 1`, `Shift 2`, `Shift 3`), ringkasan pergerakan per Kode SKU, cetak laporan siap print, dan unduh data dalam format `.csv`.
+
+---
+
+## 🛠️ Teknologi yang Digunakan
+
+- **Backend:** PHP 8.2+ & Laravel Framework
 - **Database:** PostgreSQL
-- **Frontend:** Blade Template + Tailwind CSS + Vanilla JavaScript
+- **Frontend:** Blade Templating, Tailwind CSS, & Vanilla JavaScript
 
 ---
 
-## Instalasi Lokal
+## 🚀 Panduan Instalasi Lokal
 
-1. **Clone repository:**
-   ```bash
-   git clone [https://github.com/Marwann-styd/warehouse-fg-v2.git](https://github.com/Marwann-styd/warehouse-fg-v2.git)
-   cd warehouse-fg-v2
+1. **Clone repository ini**
+   <pre><code>git clone https://github.com/Marwann-styd/warehouse-fg-v2.git
+cd warehouse-fg-v2</code></pre>
 
-2. **Install dependency PHP:**
-    composer install
+2. **Install dependency PHP**
+   <pre><code>composer install</code></pre>
 
-3. **Konfigurasi environment:**
-    cp .env.example .env
-    php artisan key:generate
+3. **Salin file environment & generate application key**
+   <pre><code>cp .env.example .env
+php artisan key:generate</code></pre>
 
- Sesuaikan konfigurasi database PostgreSQL (DB_DATABASE=warehouse_fg_v2) dan zona waktu (APP_TIMEZONE=Asia/Jakarta) di file .env.
+4. **Atur koneksi database & zona waktu di file `.env`**
+   <pre><code>DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=warehouse_fg_v2
+DB_USERNAME=postgres
+DB_PASSWORD=password_anda
 
-4. **Migrasi database & seeder awal:**
-    php artisan migrate --seed
+APP_TIMEZONE=Asia/Jakarta</code></pre>
 
-5. **jalankan server pengembangan:**
-    php artisan serve
+5. **Jalankan migrasi database beserta data awal (Seeder)**
+   <pre><code>php artisan migrate --seed</code></pre>
 
-Akses aplikasi melalui browser di http://127.0.0.1:8000.
-
-**Akun Demo Default**
-Role,Email,Password
-Supervisor / Admin,admin@p2.local,password
-Petugas Lapangan,petugas@p2.local,password
+6. **Nyalakan server lokal**
+   <pre><code>php artisan serve</code></pre>
+   Buka browser dan akses **`http://127.0.0.1:8000`**.
 
 ---
 
-### Step 2: Set Zona Waktu WIB di `.env`
-Buka file **`.env`** di root proyek lu, cari baris `APP_TIMEZONE=UTC` (atau kalau belum ada, tambahin tepat di bawah `APP_URL=http://localhost`), dan ubah jadi:
-```env
-APP_TIMEZONE=Asia/Jakarta
+## 🔑 Akun Demo Default
 
-Jadi setiap transaksi masuk/keluar yang dicatat dan di-export ke CSV langsung pakai jam WIB akurat, bukan mundur 7 jam ke UTC lagi.
+| Role | Email | Password | Hak Akses |
+| :--- | :--- | :--- | :--- |
+| **Supervisor / Admin** | `admin@p2.local` | `password` | Akses penuh (Dashboard, Laporan, Master Aset & SKU, Kelola Akun) |
+| **Petugas Lapangan** | `petugas@p2.local` | `password` | Operasional harian (Dashboard, Kalkulator, Input Log, Laporan) |
+
+---
+
+<div align="center">
+  <sub>Dikembangkan oleh <strong>Marwan Setyadi (Kupeng)</strong> — Proyek Kerja Praktik (KP) Sistem Informasi Gudang Finished Goods P2</sub>
+</div>
