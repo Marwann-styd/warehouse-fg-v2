@@ -97,5 +97,5 @@ APP_TIMEZONE=Asia/Jakarta</code></pre>
 ---
 
 <div align="center">
-  <sub>Dikembangkan oleh <strong>Marwan Setyadi (Kupeng)</strong> — Proyek Kerja Praktik (KP) Sistem Informasi Gudang Finished Goods P2</sub>
+  <sub>Dikembangkan oleh <strong>Marwan Setyadi </strong> — Proyek Kerja Praktik (KP) Sistem Informasi Gudang Finished Goods P2</sub>
 </div>
