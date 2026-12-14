@@ -40,13 +40,46 @@ class DashboardController extends Controller
         $hour = now()->hour;
         $currentShift = ($hour >= 6 && $hour < 14) ? 'Shift 1' : (($hour >= 14 && $hour < 22) ? 'Shift 2' : 'Shift 3');
 
+        // Data grafik pergerakan 7 hari terakhir (untuk kolom kanan Bento Grid)
+        $startDate = now()->subDays(6)->toDateString();
+        $recentLogs = DailyLog::whereBetween('log_date', [$startDate, $today])
+            ->whereIn('type', ['IN', 'OUT'])
+            ->get();
+
+        $weeklyStats = [];
+        $maxWeeklyVolume = 1;
+        for ($i = 6; $i >= 0; $i--) {
+            $dateObj = now()->subDays($i);
+            $dateStr = $dateObj->toDateString();
+            $dayLogs = $recentLogs->filter(fn($item) => $item->log_date->toDateString() === $dateStr);
+
+            $inQty = $dayLogs->where('type', 'IN')->sum('pallet_qty');
+            $outQty = $dayLogs->where('type', 'OUT')->sum('pallet_qty');
+            $totalVol = $inQty + $outQty;
+
+            if ($totalVol > $maxWeeklyVolume) {
+                $maxWeeklyVolume = $totalVol;
+            }
+
+            $weeklyStats[] = [
+                'day' => $dateObj->translatedFormat('D'),
+                'date' => $dateObj->format('d/m'),
+                'in' => $inQty,
+                'out' => $outQty,
+                'total' => $totalVol,
+                'is_today' => $i === 0,
+            ];
+        }
+
         return view('dashboard.index', compact(
             'status',
             'products',
             'todayLogs',
             'todayIn',
             'todayOut',
-            'currentShift'
+            'currentShift',
+            'weeklyStats',
+            'maxWeeklyVolume'
         ));
     }
 
