@@ -19,6 +19,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/logs/{log}', [DashboardController::class, 'destroyLog'])->name('logs.destroy');
 
     Route::get('/reports', [DashboardController::class, 'reports'])->name('reports.index');
+    Route::get('/reports', [DashboardController::class, 'reports'])->name('reports.index');
+    Route::get('/reports/export-csv', [DashboardController::class, 'exportReportsCsv'])->name('reports.export');
 
     Route::get('/master-p2', [MasterController::class, 'index'])->name('master.index');
     Route::put('/master-p2/status', [MasterController::class, 'updateStatus'])->name('master.status.update');

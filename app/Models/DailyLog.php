@@ -10,6 +10,7 @@ class DailyLog extends Model
         'user_id',
         'product_id',
         'log_date',
+        'shift',
         'type',
         'pallet_qty',
         'carton_qty',

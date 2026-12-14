@@ -36,12 +36,17 @@ class DashboardController extends Controller
         $todayIn = $todayLogs->where('type', 'IN')->sum('pallet_qty');
         $todayOut = $todayLogs->where('type', 'OUT')->sum('pallet_qty');
 
+        // Auto-deteksi saran shift berdasarkan jam sekarang
+        $hour = now()->hour;
+        $currentShift = ($hour >= 6 && $hour < 14) ? 'Shift 1' : (($hour >= 14 && $hour < 22) ? 'Shift 2' : 'Shift 3');
+
         return view('dashboard.index', compact(
             'status',
             'products',
             'todayLogs',
             'todayIn',
-            'todayOut'
+            'todayOut',
+            'currentShift'
         ));
     }
 
@@ -49,6 +54,7 @@ class DashboardController extends Controller
     {
         $validated = $request->validate([
             'type' => ['required', 'in:IN,OUT,ADD_PALLET,DAMAGED,REPAIR,DISPOSE'],
+            'shift' => ['required', 'in:Shift 1,Shift 2,Shift 3'],
             'product_id' => ['nullable', 'exists:products,id'],
             'pallet_qty' => ['required', 'integer', 'min:1'],
             'carton_qty' => ['nullable', 'integer', 'min:0'],
@@ -102,13 +108,14 @@ class DashboardController extends Controller
                 'user_id' => Auth::id(),
                 'product_id' => $validated['product_id'] ?? null,
                 'log_date' => now()->toDateString(),
+                'shift' => $validated['shift'],
                 'type' => $type,
                 'pallet_qty' => $qty,
                 'carton_qty' => $validated['carton_qty'] ?? null,
                 'notes' => $validated['notes'] ?? null,
             ]);
 
-            return back()->with('success', 'Aktivitas Gudang P2 berhasil dicatat!');
+            return back()->with('success', "Aktivitas ({$validated['shift']}) Gudang P2 berhasil dicatat!");
         });
     }
 
@@ -146,15 +153,85 @@ class DashboardController extends Controller
     {
         $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
         $endDate = $request->input('end_date', now()->toDateString());
+        $shift = $request->input('shift', 'ALL');
 
-        $logs = DailyLog::with(['user', 'product'])
-            ->whereBetween('log_date', [$startDate, $endDate])
-            ->orderBy('log_date', 'desc')
+        $query = DailyLog::with(['user', 'product'])
+            ->whereBetween('log_date', [$startDate, $endDate]);
+
+        if ($shift !== 'ALL') {
+            $query->where('shift', $shift);
+        }
+
+        $logs = $query->orderBy('log_date', 'desc')
             ->orderBy('created_at', 'desc')
             ->get();
 
+        // Hitung ringkasan per Shift untuk serah terima
+        $shiftSummary = [
+            'Shift 1' => [
+                'in' => $logs->where('shift', 'Shift 1')->where('type', 'IN')->sum('pallet_qty'),
+                'out' => $logs->where('shift', 'Shift 1')->where('type', 'OUT')->sum('pallet_qty'),
+                'bad' => $logs->where('shift', 'Shift 1')->where('type', 'DAMAGED')->sum('pallet_qty'),
+            ],
+            'Shift 2' => [
+                'in' => $logs->where('shift', 'Shift 2')->where('type', 'IN')->sum('pallet_qty'),
+                'out' => $logs->where('shift', 'Shift 2')->where('type', 'OUT')->sum('pallet_qty'),
+                'bad' => $logs->where('shift', 'Shift 2')->where('type', 'DAMAGED')->sum('pallet_qty'),
+            ],
+            'Shift 3' => [
+                'in' => $logs->where('shift', 'Shift 3')->where('type', 'IN')->sum('pallet_qty'),
+                'out' => $logs->where('shift', 'Shift 3')->where('type', 'OUT')->sum('pallet_qty'),
+                'bad' => $logs->where('shift', 'Shift 3')->where('type', 'DAMAGED')->sum('pallet_qty'),
+            ],
+        ];
+
         $status = WarehouseStatus::first();
 
-        return view('reports.index', compact('logs', 'status', 'startDate', 'endDate'));
+        return view('reports.index', compact('logs', 'status', 'startDate', 'endDate', 'shift', 'shiftSummary'));
+    }
+
+    public function exportReportsCsv(Request $request)
+    {
+        $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->input('end_date', now()->toDateString());
+        $shift = $request->input('shift', 'ALL');
+
+        $query = DailyLog::with(['user', 'product'])
+            ->whereBetween('log_date', [$startDate, $endDate]);
+
+        if ($shift !== 'ALL') {
+            $query->where('shift', $shift);
+        }
+
+        $logs = $query->orderBy('log_date', 'asc')->orderBy('created_at', 'asc')->get();
+
+        $filename = "laporan_pallet_p2_{$startDate}_sd_{$endDate}.csv";
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($logs) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['Tanggal', 'Jam', 'Shift', 'Aktivitas', 'Kode SKU', 'Nama Produk', 'Jumlah Pallet', 'Jumlah Karton', 'Petugas', 'Keterangan']);
+
+            foreach ($logs as $log) {
+                fputcsv($file, [
+                    $log->log_date->format('Y-m-d'),
+                    $log->created_at->format('H:i'),
+                    $log->shift,
+                    $log->type,
+                    $log->product->sku_code ?? '-',
+                    $log->product->name ?? '-',
+                    $log->pallet_qty,
+                    $log->carton_qty ?? 0,
+                    $log->user->name,
+                    $log->notes ?? '-',
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 }

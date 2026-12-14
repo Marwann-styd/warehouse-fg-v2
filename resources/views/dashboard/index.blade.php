@@ -113,17 +113,28 @@
             <h3 class="text-base font-extrabold text-slate-800 mb-4">⚡ Catat Aktivitas Gudang P2</h3>
             <form action="{{ route('logs.store') }}" method="POST" class="space-y-3.5">
                 @csrf
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Aktivitas</label>
-                    <select name="type" required
-                        class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
-                        <option value="IN">🟢 Barang Masuk (Pakai Pallet & Slot)</option>
-                        <option value="OUT">🟠 Barang Keluar / Kirim (Kosongkan Pallet & Slot)</option>
-                        <option value="ADD_PALLET">🔵 Tambah Pallet Baru (Pengadaan Aset P2)</option>
-                        <option value="DAMAGED">🔴 Lapor Pallet Rusak (Bad Stock)</option>
-                        <option value="REPAIR">🟣 Pallet Selesai Diperbaiki (Repair)</option>
-                        <option value="DISPOSE">⚫ Afkir / Buang Pallet Rusak Permanen</option>
-                    </select>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Aktivitas</label>
+                        <select name="type" required
+                            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                            <option value="IN">🟢 Barang Masuk</option>
+                            <option value="OUT">🟠 Barang Keluar / Kirim</option>
+                            <option value="ADD_PALLET">🔵 + Pallet Baru (Aset)</option>
+                            <option value="DAMAGED">🔴 Pallet Rusak (Bad)</option>
+                            <option value="REPAIR">🟣 Pallet Repair</option>
+                            <option value="DISPOSE">⚫ Afkir Permanen</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Shift Kerja</label>
+                        <select name="shift" required
+                            class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-slate-50">
+                            <option value="Shift 1" {{ $currentShift === 'Shift 1' ? 'selected' : '' }}>Shift 1</option>
+                            <option value="Shift 2" {{ $currentShift === 'Shift 2' ? 'selected' : '' }}>Shift 2</option>
+                            <option value="Shift 3" {{ $currentShift === 'Shift 3' ? 'selected' : '' }}>Shift 3</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div>
@@ -154,8 +165,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Keterangan / No. DO / Shift</label>
-                    <input type="text" name="notes" placeholder="Contoh: Shift 1 / Line Produksi 2"
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Keterangan / No. DO / Line</label>
+                    <input type="text" name="notes" placeholder="Contoh: Line Produksi 2 / DO-8812"
                         class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
                 </div>
 
@@ -179,7 +190,7 @@
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="border-b border-slate-200 text-xs uppercase text-slate-400">
-                            <th class="py-2.5 px-2">Jam</th>
+                            <th class="py-2.5 px-2">Jam / Shift</th>
                             <th class="py-2.5 px-2">Aktivitas</th>
                             <th class="py-2.5 px-2">SKU</th>
                             <th class="py-2.5 px-2 text-right">Pallet</th>
@@ -190,7 +201,11 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse($todayLogs as $log)
                             <tr class="hover:bg-slate-50">
-                                <td class="py-2.5 px-2 text-xs text-slate-500">{{ $log->created_at->format('H:i') }}</td>
+                                <td class="py-2.5 px-2 text-xs">
+                                    <span
+                                        class="font-semibold text-slate-700">{{ $log->created_at->format('H:i') }}</span>
+                                    <span class="block text-[11px] text-slate-400">{{ $log->shift }}</span>
+                                </td>
                                 <td class="py-2.5 px-2 font-semibold text-xs">
                                     @switch($log->type)
                                         @case('IN')
@@ -308,7 +323,6 @@
 
             qtyInput.addEventListener('input', calculateSufficiency);
 
-            // Auto-hitung Jumlah Pallet di form input saat pilih SKU + isi Karton
             const formSku = document.getElementById('form_sku');
             const formCarton = document.getElementById('form_carton');
             const formPallet = document.getElementById('form_pallet');
