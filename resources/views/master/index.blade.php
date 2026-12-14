@@ -3,11 +3,11 @@
 @section('content')
     <div class="mb-6">
         <h1 class="text-2xl font-extrabold text-slate-900">Master Aset Pallet, Kapasitas & SKU — Gudang P2</h1>
-        <p class="text-sm text-slate-500">Sesuaikan jumlah fisik pallet milik Gudang P2 (saat ada pengadaan baru/stock
-            opname) dan daftar Kode SKU.</p>
+        <p class="text-sm text-slate-500">Halaman khusus Supervisor/Admin untuk sinkronisasi fisik pallet P2, kapasitas
+            ruang, import SKU, dan kelola akun.</p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Form Update Aset Pallet & Kapasitas P2 -->
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 h-fit">
             <h2 class="text-base font-extrabold text-slate-800 mb-4">🏭 Pengaturan Fisik Pallet & Kapasitas Gudang P2</h2>
@@ -66,10 +66,28 @@
             </form>
         </div>
 
-        <!-- Master Kode SKU Gudang P2 -->
+        <!-- Master Kode SKU Gudang P2 + Import CSV -->
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-            <h2 class="text-base font-extrabold text-slate-800 mb-4">📦 Daftar Kode SKU Gudang P2</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-base font-extrabold text-slate-800">📦 Daftar Kode SKU Gudang P2</h2>
+                <a href="{{ route('master.products.template') }}" class="text-xs font-bold text-blue-600 hover:underline">
+                    ⬇️ Download Template CSV
+                </a>
+            </div>
 
+            <!-- Form Import Massal CSV -->
+            <form action="{{ route('master.products.import') }}" method="POST" enctype="multipart/form-data"
+                class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 mb-4 flex flex-col sm:flex-row items-center gap-2">
+                @csrf
+                <input type="file" name="csv_file" accept=".csv,.txt" required
+                    class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800 hover:file:bg-slate-300 w-full">
+                <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs whitespace-nowrap w-full sm:w-auto">
+                    📤 Import CSV
+                </button>
+            </form>
+
+            <!-- Form Tambah Satuan -->
             <form action="{{ route('master.products.store') }}" method="POST"
                 class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-5 pb-5 border-b">
                 @csrf
@@ -85,7 +103,7 @@
                 </button>
             </form>
 
-            <div class="overflow-x-auto max-h-96">
+            <div class="overflow-x-auto max-h-80">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-slate-200 text-slate-400 uppercase">
@@ -117,6 +135,58 @@
                                 <td colspan="4" class="py-6 text-center text-slate-400">Belum ada data SKU.</td>
                             </tr>
                         @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kelola Akun Petugas & Supervisor -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <h2 class="text-base font-extrabold text-slate-800 mb-4">👥 Kelola Akun Pengguna Gudang P2</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form action="{{ route('master.users.store') }}" method="POST" class="space-y-3">
+                @csrf
+                <input type="text" name="name" placeholder="Nama Lengkap Petugas" required
+                    class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                <input type="email" name="email" placeholder="Email Login" required
+                    class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                    <select name="role" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                        <option value="petugas">Petugas Lapangan</option>
+                        <option value="admin">Supervisor / Admin</option>
+                    </select>
+                    <input type="password" name="password" placeholder="Password (min 6)" required
+                        class="border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                </div>
+                <button type="submit"
+                    class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs">
+                    + Buat Akun Baru
+                </button>
+            </form>
+
+            <div class="lg:col-span-2 overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                            <th class="py-2 px-2">Nama</th>
+                            <th class="py-2 px-2">Email</th>
+                            <th class="py-2 px-2">Role</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($users as $u)
+                            <tr>
+                                <td class="py-2.5 px-2 font-semibold">{{ $u->name }}</td>
+                                <td class="py-2.5 px-2 font-mono text-slate-600">{{ $u->email }}</td>
+                                <td class="py-2.5 px-2 uppercase">
+                                    <span
+                                        class="px-2 py-0.5 rounded font-bold {{ $u->role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-slate-200 text-slate-700' }}">
+                                        {{ $u->role }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
                     </tbody>
                 </table>
             </div>

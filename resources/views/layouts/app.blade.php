@@ -26,10 +26,12 @@
                         class="px-3 py-2 rounded-md {{ request()->routeIs('reports.*') ? 'bg-slate-800 text-emerald-400 font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
                         Rekap & Laporan
                     </a>
-                    <a href="{{ route('master.index') }}"
-                        class="px-3 py-2 rounded-md {{ request()->routeIs('master.*') ? 'bg-slate-800 text-emerald-400 font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
-                        Master Aset & SKU P2
-                    </a>
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('master.index') }}"
+                            class="px-3 py-2 rounded-md {{ request()->routeIs('master.*') ? 'bg-slate-800 text-emerald-400 font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                            Master Aset & SKU P2
+                        </a>
+                    @endif
                 </div>
             </div>
 

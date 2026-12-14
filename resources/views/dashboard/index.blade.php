@@ -8,10 +8,12 @@
             <p class="text-sm text-slate-500">Monitoring Ketersediaan Fisik Pallet & Kapasitas Ruang —
                 {{ now()->translatedFormat('l, d F Y') }}</p>
         </div>
-        <a href="{{ route('master.index') }}"
-            class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold shadow-sm">
-            ⚙️ Atur Aset Pallet & SKU P2
-        </a>
+        @if (auth()->user()->isAdmin())
+            <a href="{{ route('master.index') }}"
+                class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold shadow-sm">
+                ⚙️ Atur Aset Pallet & SKU P2
+            </a>
+        @endif
     </div>
 
     <!-- 4 Kartu Status Real-Time -->
@@ -126,24 +128,28 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Kode SKU (Opsional)</label>
-                    <select name="product_id" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                        <option value="">-- Tanpa SKU Spesifik --</option>
+                    <select name="product_id" id="form_sku"
+                        class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                        <option value="" data-cpp="0">-- Tanpa SKU Spesifik --</option>
                         @foreach ($products as $product)
-                            <option value="{{ $product->id }}">{{ $product->sku_code }} - {{ $product->name }}</option>
+                            <option value="{{ $product->id }}" data-cpp="{{ $product->cartons_per_pallet }}">
+                                {{ $product->sku_code }} - {{ $product->name }} ({{ $product->cartons_per_pallet }}
+                                ktn/plt)
+                            </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Jumlah Pallet *</label>
-                        <input type="number" name="pallet_qty" min="1" required placeholder="0"
-                            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Jumlah Karton (Opsional)</label>
+                        <input type="number" name="carton_qty" id="form_carton" min="0" placeholder="0"
+                            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Jumlah Karton (Opsional)</label>
-                        <input type="number" name="carton_qty" min="0" placeholder="0"
-                            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Jumlah Pallet *</label>
+                        <input type="number" name="pallet_qty" id="form_pallet" min="1" required placeholder="0"
+                            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold">
                     </div>
                 </div>
 
@@ -237,7 +243,7 @@
             </div>
         </div>
 
-        <!-- Script Kalkulator Instan -->
+        <!-- Script Kalkulator Instan & Auto-Convert Form -->
         <script>
             const availablePallets = {{ $status->available_pallets }};
             const availableSlots = {{ $status->available_slots }};
@@ -301,5 +307,23 @@
             });
 
             qtyInput.addEventListener('input', calculateSufficiency);
+
+            // Auto-hitung Jumlah Pallet di form input saat pilih SKU + isi Karton
+            const formSku = document.getElementById('form_sku');
+            const formCarton = document.getElementById('form_carton');
+            const formPallet = document.getElementById('form_pallet');
+
+            function autoCalculateFormPallet() {
+                const selectedOption = formSku.options[formSku.selectedIndex];
+                const cpp = parseInt(selectedOption.getAttribute('data-cpp')) || 0;
+                const cartons = parseInt(formCarton.value) || 0;
+
+                if (cpp > 0 && cartons > 0) {
+                    formPallet.value = Math.ceil(cartons / cpp);
+                }
+            }
+
+            formSku.addEventListener('change', autoCalculateFormPallet);
+            formCarton.addEventListener('input', autoCalculateFormPallet);
         </script>
     @endsection

@@ -23,5 +23,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/master-p2', [MasterController::class, 'index'])->name('master.index');
     Route::put('/master-p2/status', [MasterController::class, 'updateStatus'])->name('master.status.update');
     Route::post('/master-p2/products', [MasterController::class, 'storeProduct'])->name('master.products.store');
+    Route::post('/master-p2/products/import', [MasterController::class, 'importProducts'])->name('master.products.import');
+    Route::get('/master-p2/products/template', [MasterController::class, 'downloadSkuTemplate'])->name('master.products.template');
     Route::delete('/master-p2/products/{product}', [MasterController::class, 'destroyProduct'])->name('master.products.destroy');
+    Route::post('/master-p2/users', [MasterController::class, 'storeUser'])->name('master.users.store');
 });
