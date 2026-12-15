@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — WMS Pallet Monitor P2</title>
+    <title>Masuk — WMS Pallet Monitor P2</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -35,13 +35,13 @@
                         </div>
                         <span
                             style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.4); color: #6ee7b7; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;">
-                            ● GUDANG P2 LIVE
+                            ● GUDANG P2
                         </span>
                     </div>
 
                     <div
                         style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7dd3fc; margin-bottom: 8px;">
-                        Warehouse Management System • v2.0
+                        Warehouse Management System
                     </div>
 
                     <h1
@@ -50,8 +50,8 @@
                     </h1>
 
                     <p style="font-size: 14px; color: rgba(226, 232, 240, 0.88); line-height: 1.65;">
-                        Kontrol ketersediaan fisik pallet kosong, kapasitas ruang penyimpanan P2, simulasi konversi
-                        karton per SKU, serta laporan serah terima 3 shift dalam satu layar terpadu.
+                        Monitoring ketersediaan pallet kosong, kapasitas ruang penyimpanan, dan laporan operasional
+                        3 shift secara real-time.
                     </p>
                 </div>
 
@@ -59,18 +59,18 @@
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 28px;">
                     <div
                         style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 12px;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #38bdf8;">Dual-Check</div>
-                        <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Pallet & Slot P2</div>
+                        <div style="font-size: 12.5px; font-weight: 800; color: #38bdf8;">Real-Time</div>
+                        <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Stok & Ruang P2</div>
                     </div>
                     <div
                         style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 12px;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #34d399;">Auto-SKU</div>
+                        <div style="font-size: 12.5px; font-weight: 800; color: #34d399;">Konversi SKU</div>
                         <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Karton ➔ Pallet</div>
                     </div>
                     <div
                         style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 12px;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #fbbf24;">3 Shift</div>
-                        <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Rekap & CSV</div>
+                        <div style="font-size: 12.5px; font-weight: 800; color: #fbbf24;">Laporan Shift</div>
+                        <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Rekap & Cetak</div>
                     </div>
                 </div>
             </div>
@@ -80,9 +80,9 @@
                 <div style="margin-bottom: 24px;">
                     <h2
                         style="font-size: 24px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.015em;">
-                        Masuk ke Sistem</h2>
-                    <p style="font-size: 13.5px; color: var(--text-secondary); margin-top: 4px;">Gunakan akun
-                        operasional Gudang Finished Goods P2.</p>
+                        Masuk</h2>
+                    <p style="font-size: 13.5px; color: var(--text-secondary); margin-top: 4px;">
+                        Gunakan akun internal Gudang Finished Goods P2.</p>
                 </div>
 
                 @if ($errors->any())
@@ -95,16 +95,16 @@
                     style="display: flex; flex-direction: column; gap: 16px;">
                     @csrf
                     <div>
-                        <label class="v14-label">Email Pengguna</label>
-                        <input type="email" name="email" value="{{ old('email', 'petugas@p2.local') }}" required
-                            class="v14-input" style="background: #ffffff; border-color: #cbd5e1;">
+                        <label class="v14-label">Email</label>
+                        <input type="email" name="email" value="{{ old('email') }}" placeholder="nama@p2.local"
+                            required autofocus class="v14-input" style="background: #ffffff; border-color: #cbd5e1;">
                     </div>
 
                     <div>
                         <label class="v14-label">Password</label>
                         <div style="position: relative; display: flex; align-items: center;">
-                            <input type="password" name="password" id="login_password" value="password" required
-                                class="v14-input"
+                            <input type="password" name="password" id="login_password" placeholder="Masukkan password"
+                                required class="v14-input"
                                 style="background: #ffffff; border-color: #cbd5e1; padding-right: 44px;">
                             <button type="button" id="toggle_login_pw" title="Lihat / Sembunyikan Password"
                                 style="position: absolute; right: 10px; background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px;">
@@ -130,19 +130,13 @@
 
                     <button type="submit" class="v14-btn v14-btn-blue"
                         style="width: 100%; padding: 12px; font-size: 14px; margin-top: 4px;">
-                        Masuk ke Dashboard P2 →
+                        Masuk →
                     </button>
                 </form>
 
                 <div
-                    style="margin-top: 24px; padding: 12px 14px; background: rgba(15, 23, 42, 0.04); border-radius: 12px; font-size: 12px; color: var(--text-secondary);">
-                    <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Akun Demo Cepat:
-                    </div>
-                    <div style="margin-bottom: 2px;">• Petugas: <code class="mono"
-                            style="font-weight: 700;">petugas@p2.local</code> • <code class="mono">password</code>
-                    </div>
-                    <div>• Supervisor: <code class="mono" style="font-weight: 700;">admin@p2.local</code> • <code
-                            class="mono">password</code></div>
+                    style="margin-top: 24px; padding-top: 14px; border-top: 1px solid rgba(15, 23, 42, 0.08); text-align: center; font-size: 11.5px; color: var(--text-muted); line-height: 1.5;">
+                    Akses khusus personel operasional Gudang P2.
                 </div>
             </div>
         </div>
