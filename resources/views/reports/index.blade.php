@@ -15,9 +15,7 @@
 @endsection
 
 @section('content')
-    <!-- ======================================================================
-             KOP BERITA ACARA RESMI (Hanya Muncul Saat Dicetak / Print)
-             ====================================================================== -->
+    <!-- KOP BERITA ACARA RESMI (Hanya Muncul Saat Dicetak / Print) -->
     <div class="print-only-header">
         <div
             style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2.5px solid #0f172a; padding-bottom: 12px; margin-bottom: 14px;">
@@ -183,13 +181,15 @@
         </div>
     @endif
 
-    <!-- Tabel Detail Log -->
+    <!-- Tabel Detail Log + Live Search -->
     <div class="v14-card">
-        <div class="v14-card-header">
-            <h2 class="v14-card-title">Detail Riwayat Pergerakan</h2>
+        <div class="v14-card-header" style="flex-wrap: wrap; gap: 10px;">
+            <h2 class="v14-card-title">Detail Riwayat Pergerakan ({{ $logs->count() }} Baris)</h2>
+            <input type="text" id="log_live_search" placeholder="Cari SKU, petugas, atau keterangan..."
+                class="v14-input no-print" style="width: 260px; font-size: 12.5px; padding: 7px 12px;">
         </div>
         <div class="v14-table-wrap">
-            <table class="v14-table">
+            <table class="v14-table" id="report_logs_table">
                 <thead>
                     <tr>
                         <th>Tanggal</th>
@@ -204,7 +204,7 @@
                 </thead>
                 <tbody>
                     @forelse($logs as $log)
-                        <tr>
+                        <tr class="log-row">
                             <td class="mono" style="font-size: 13px;">{{ $log->log_date->format('d/m/Y') }}</td>
                             <td style="font-weight: 700; font-size: 12.5px;">{{ $log->shift }}</td>
                             <td>
@@ -255,9 +255,7 @@
             </div>
         </div>
 
-        <!-- ======================================================================
-                 KOLOM TANDA TANGAN BASAH SERAH TERIMA (Hanya Muncul Saat Dicetak)
-                 ====================================================================== -->
+        <!-- KOLOM TANDA TANGAN BASAH SERAH TERIMA (Hanya Muncul Saat Dicetak) -->
         <div class="print-only-signatures">
             <div
                 style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; text-align: center; margin-top: 28px; font-size: 11.5px; color: #1e293b; break-inside: avoid;">
@@ -348,4 +346,16 @@
                 }
             }
         </style>
+
+        <script>
+            const logSearchInput = document.getElementById('log_live_search');
+            if (logSearchInput) {
+                logSearchInput.addEventListener('input', function() {
+                    const keyword = this.value.toLowerCase();
+                    document.querySelectorAll('#report_logs_table tbody tr.log-row').forEach(row => {
+                        row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+                    });
+                });
+            }
+        </script>
     @endsection

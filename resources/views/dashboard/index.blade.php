@@ -16,21 +16,103 @@
 @endsection
 
 @section('content')
+    @php
+        // Hitung persentase ketersediaan fisik pallet & slot ruang P2
+        $palletAvailPct =
+            $status->total_pallets > 0 ? round(($status->available_pallets / $status->total_pallets) * 100, 1) : 0;
+        $slotAvailPct =
+            $status->max_capacity_slots > 0
+                ? round(($status->available_slots / $status->max_capacity_slots) * 100, 1)
+                : 0;
+
+        // Status level: 'critical' (< 15%), 'warning' (< 25%), 'safe' (>= 25%)
+        $palletLevel = $palletAvailPct < 15 ? 'critical' : ($palletAvailPct < 25 ? 'warning' : 'safe');
+        $slotLevel = $slotAvailPct < 15 ? 'critical' : ($slotAvailPct < 25 ? 'warning' : 'safe');
+
+        $hasAlert = $palletLevel !== 'safe' || $slotLevel !== 'safe';
+        $isCritical = $palletLevel === 'critical' || $slotLevel === 'critical';
+    @endphp
+
+    <!-- ======================================================================
+         SMART EARLY WARNING BANNER (Otomatis Muncul Jika Pallet / Slot < 25%)
+         ====================================================================== -->
+    @if ($hasAlert)
+        <div
+            style="
+        background: {{ $isCritical ? 'rgba(255, 241, 242, 0.92)' : 'rgba(255, 251, 235, 0.92)' }};
+        backdrop-filter: blur(14px);
+        border: 1.5px solid {{ $isCritical ? '#fb7185' : '#fbbf24' }};
+        border-radius: 18px;
+        padding: 14px 20px;
+        margin-bottom: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: 0 8px 24px {{ $isCritical ? 'rgba(225, 29, 72, 0.12)' : 'rgba(217, 119, 6, 0.12)' }};
+    ">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span
+                    style="
+                width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+                background: {{ $isCritical ? 'rgba(225, 29, 72, 0.15)' : 'rgba(217, 119, 6, 0.16)' }};
+                color: {{ $isCritical ? '#be123c' : '#b45309' }};
+                display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
+            ">!</span>
+                <div>
+                    <div style="font-size: 13.5px; font-weight: 800; color: {{ $isCritical ? '#9f1239' : '#92400e' }};">
+                        {{ $isCritical ? 'PERINGATAN KRITIS KAPASITAS GUDANG P2' : 'PERINGATAN DINI: KAPASITAS MULAI MENIPIS' }}
+                    </div>
+                    <div style="font-size: 12.5px; color: {{ $isCritical ? '#be123c' : '#b45309' }}; margin-top: 2px;">
+                        @if ($palletLevel !== 'safe')
+                            • Sisa fisik pallet kosong tinggal <strong class="mono">{{ $status->available_pallets }} plt
+                                ({{ $palletAvailPct }}%)</strong>.
+                        @endif
+                        @if ($slotLevel !== 'safe')
+                            • Sisa slot ruang P2 tinggal <strong class="mono">{{ $status->available_slots }} slot
+                                ({{ $slotAvailPct }}%)</strong>.
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <a href="{{ route('simulasi') }}" class="v14-btn v14-btn-soft" style="padding: 7px 13px; font-size: 12px;">
+                    Cek Simulasi Masuk
+                </a>
+                @if ($palletLevel !== 'safe' && $status->damaged_pallets > 0)
+                    <a href="{{ route('aktivitas', ['type' => 'REPAIR']) }}" class="v14-btn v14-btn-dark"
+                        style="padding: 7px 13px; font-size: 12px;">
+                        Input Repair ({{ $status->damaged_pallets }} Bad)
+                    </a>
+                @endif
+            </div>
+        </div>
+    @endif
+
     <!-- ======================================================================
          BENTO GRID 3 KOLOM (Overview Ringkas & Tajam)
          ====================================================================== -->
     <div class="v14-bento-3col">
         <!-- KOLOM 1 (KIRI): Hero Card Sisa Fisik Pallet + Quick Actions ke Halaman Aktivitas -->
-        <div class="v14-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="v14-card"
+            style="display: flex; flex-direction: column; justify-content: space-between; {{ $palletLevel === 'critical' ? 'border-color: rgba(244, 63, 94, 0.55);' : '' }}">
             <div>
                 <div class="v14-card-header">
                     <span class="v14-card-title">Sisa Fisik Pallet Kosong</span>
-                    <span class="v14-pill in">Siap Pakai</span>
+                    @if ($palletLevel === 'critical')
+                        <span class="v14-pill damaged">Kritis ({{ $palletAvailPct }}%)</span>
+                    @elseif($palletLevel === 'warning')
+                        <span class="v14-pill out">Menipis ({{ $palletAvailPct }}%)</span>
+                    @else
+                        <span class="v14-pill in">Siap Pakai</span>
+                    @endif
                 </div>
 
                 <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 4px;">
                     <span class="mono"
-                        style="font-size: 40px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.03em; line-height: 1.05;">
+                        style="font-size: 40px; font-weight: 800; color: {{ $palletLevel === 'critical' ? 'var(--v1-rose)' : 'var(--text-primary)' }}; letter-spacing: -0.03em; line-height: 1.05;">
                         {{ number_format($status->available_pallets) }}
                     </span>
                     <span style="font-size: 14px; font-weight: 600; color: var(--text-muted);">Pallet</span>
@@ -58,13 +140,19 @@
                 <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
                     <span style="font-weight: 600; color: var(--text-secondary);">Okupansi Ruang P2</span>
                     <strong class="mono"
-                        style="color: var(--v1-blue);">{{ $status->used_slots }}/{{ $status->max_capacity_slots }}
-                        ({{ $status->occupancy_percentage }}%)</strong>
+                        style="color: {{ $slotLevel === 'critical' ? 'var(--v1-rose)' : ($slotLevel === 'warning' ? 'var(--v1-amber)' : 'var(--v1-blue)') }};">
+                        {{ $status->used_slots }}/{{ $status->max_capacity_slots }}
+                        ({{ $status->occupancy_percentage }}%)
+                    </strong>
                 </div>
                 <div
                     style="width: 100%; height: 8px; background: rgba(15, 23, 42, 0.08); border-radius: 999px; overflow: hidden;">
                     <div
-                        style="height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--v1-navy), var(--v1-cyan)); width: {{ min(100, $status->occupancy_percentage) }}%;">
+                        style="
+                    height: 8px; border-radius: 999px;
+                    background: {{ $slotLevel === 'critical' ? 'linear-gradient(90deg, #be123c, #fb7185)' : ($slotLevel === 'warning' ? 'linear-gradient(90deg, #b45309, #fbbf24)' : 'linear-gradient(90deg, var(--v1-navy), var(--v1-cyan))') }};
+                    width: {{ min(100, $status->occupancy_percentage) }}%;
+                ">
                     </div>
                 </div>
             </div>
@@ -72,25 +160,27 @@
 
         <!-- KOLOM 2 (TENGAH): Grid 2x2 (1 Highlight Card Navy-Blue + 3 Metric Cards) -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-            <!-- Kartu Highlight Gradient V1 -->
-            <div class="v14-highlight-card">
+            <!-- Kartu Highlight Gradient V1 (Otomatis berubah warna jika slot kritis/menipis) -->
+            <div class="v14-highlight-card"
+                style="{{ $slotLevel === 'critical' ? 'background: linear-gradient(145deg, #881337 0%, #e11d48 100%); box-shadow: 0 12px 26px rgba(225, 29, 72, 0.3);' : ($slotLevel === 'warning' ? 'background: linear-gradient(145deg, #78350f 0%, #d97706 100%); box-shadow: 0 12px 26px rgba(217, 119, 6, 0.28);' : '') }}">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                     <span
                         style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85;">
                         Sisa Slot Ruang
                     </span>
                     <span
-                        style="background: rgba(255,255,255,0.18); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;">
-                        {{ $status->warehouse_code }}
+                        style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;">
+                        {{ $slotLevel === 'critical' ? 'PENUH' : ($slotLevel === 'warning' ? 'MENIPIS' : $status->warehouse_code) }}
                     </span>
                 </div>
                 <div style="margin: 10px 0;">
                     <div class="mono" style="font-size: 30px; font-weight: 800; line-height: 1.1;">
                         {{ number_format($status->available_slots) }}
                     </div>
-                    <div style="font-size: 12px; opacity: 0.85; margin-top: 2px;">Slot Kosong Tersedia</div>
+                    <div style="font-size: 12px; opacity: 0.88; margin-top: 2px;">Slot Kosong Tersedia</div>
                 </div>
-                <div style="font-size: 11px; opacity: 0.8; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 8px;">
+                <div
+                    style="font-size: 11px; opacity: 0.85; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 8px;">
                     Kapasitas Max: <strong class="mono">{{ $status->max_capacity_slots }}</strong> Slot
                 </div>
             </div>

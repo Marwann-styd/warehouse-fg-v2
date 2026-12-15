@@ -662,3 +662,98 @@ body.wms-body {
         display: none;
     }
 }
+
+/* ==========================================================================
+   MOBILE & TABLET FLOATING BOTTOM DOCK (Hanya Muncul di Layar <= 900px)
+   ========================================================================== */
+.v14-mobile-bottom-dock {
+    display: none;
+}
+
+@media (max-width: 900px) {
+
+    .v14-nav-center,
+    .v14-left-dock {
+        display: none !important;
+    }
+
+    body.wms-body {
+        padding-bottom: 84px;
+    }
+
+    .v14-mobile-bottom-dock {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        position: fixed;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 28px);
+        max-width: 480px;
+        z-index: 950;
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(22px) saturate(160%);
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
+        border: 1.5px solid rgba(255, 255, 255, 0.95);
+        border-radius: 999px;
+        padding: 6px 10px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    }
+
+    .v14-mob-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        text-decoration: none;
+        color: var(--text-secondary);
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 999px;
+        transition: all 0.2s ease;
+    }
+
+    .v14-mob-item.active {
+        background: linear-gradient(135deg, var(--v1-navy), var(--v1-blue));
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 84, 166, 0.3);
+    }
+}
+
+/* ==========================================================================
+   FIX OVERFLOW & FULL-WIDTH TOPBAR DI MOBILE (<= 900px)
+   ========================================================================== */
+@media (max-width: 900px) {
+
+    html,
+    body.wms-body {
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
+    .v14-topbar,
+    .v14-topbar-inner,
+    .v14-shell,
+    .v14-workspace {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    /* Pastikan semua pembungkus tabel bisa di-scroll horizontal tanpa melebarin layar */
+    .v14-card,
+    .v14-glass-card {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}

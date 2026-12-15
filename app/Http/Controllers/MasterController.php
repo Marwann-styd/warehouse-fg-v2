@@ -71,12 +71,31 @@ class MasterController extends Controller
         return back()->with('success', 'Kode SKU baru berhasil ditambahkan ke Gudang P2.');
     }
 
+    public function updateProduct(Request $request, Product $product)
+    {
+        $this->authorizeAdmin();
+
+        $validated = $request->validate([
+            'sku_code' => ['required', 'string', 'max:50', 'unique:products,sku_code,' . $product->id],
+            'name' => ['required', 'string', 'max:150'],
+            'cartons_per_pallet' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $product->update($validated);
+
+        return back()->with('success', "Data SKU {$product->sku_code} berhasil diperbarui!");
+    }
+
     public function destroyProduct(Product $product)
     {
         $this->authorizeAdmin();
 
-        $product->delete();
-        return back()->with('success', 'Kode SKU berhasil dihapus.');
+        try {
+            $product->delete();
+            return back()->with('success', 'Kode SKU berhasil dihapus.');
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Kode SKU tidak dapat dihapus karena sudah tercatat pada riwayat pergerakan Gudang P2.');
+        }
     }
 
     public function downloadSkuTemplate()
@@ -143,7 +162,6 @@ class MasterController extends Controller
         return back()->with('success', "Berhasil mengimpor / memperbarui {$imported} data SKU Gudang P2!");
     }
 
-    // Tambah Akun Petugas / Supervisor baru
     public function storeUser(Request $request)
     {
         $this->authorizeAdmin();
@@ -165,7 +183,6 @@ class MasterController extends Controller
         return back()->with('success', 'Akun pengguna baru berhasil dibuat!');
     }
 
-    // Edit Data & Reset Password Akun Petugas / Supervisor
     public function updateUser(Request $request, User $user)
     {
         $this->authorizeAdmin();
@@ -192,7 +209,6 @@ class MasterController extends Controller
         return back()->with('success', "Data akun {$user->name} berhasil diperbarui!");
     }
 
-    // Hapus Akun Pengguna
     public function destroyUser(User $user)
     {
         $this->authorizeAdmin();

@@ -70,10 +70,10 @@
             </form>
         </div>
 
-        <!-- Master Kode SKU Gudang P2 + Import CSV -->
+        <!-- Master Kode SKU Gudang P2 + Import CSV + Edit + Live Search -->
         <div class="v14-card">
             <div class="v14-card-header">
-                <h2 class="v14-card-title">Daftar Kode SKU Gudang P2</h2>
+                <h2 class="v14-card-title">Daftar Kode SKU Gudang P2 ({{ $products->count() }})</h2>
                 <a href="{{ route('master.products.template') }}" class="v14-btn v14-btn-soft"
                     style="padding: 6px 12px; font-size: 12px; color: var(--v1-blue);">
                     Template CSV
@@ -93,7 +93,7 @@
 
             <!-- Form Tambah Satuan -->
             <form action="{{ route('master.products.store') }}" method="POST"
-                style="display: grid; grid-template-columns: 1.2fr 2fr 0.9fr auto; gap: 8px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(15, 23, 42, 0.08);">
+                style="display: grid; grid-template-columns: 1.2fr 2fr 0.9fr auto; gap: 8px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(15, 23, 42, 0.08);">
                 @csrf
                 <input type="text" name="sku_code" placeholder="Kode SKU" required class="v14-input mono"
                     style="font-size: 12.5px; padding: 8px 10px;">
@@ -106,31 +106,67 @@
                 </button>
             </form>
 
-            <div class="v14-table-wrap" style="max-height: 310px; overflow-y: auto;">
-                <table class="v14-table">
+            <!-- Panel Edit SKU (Muncul saat tombol Edit SKU diklik) -->
+            <div id="edit_sku_panel"
+                style="display: none; background: rgba(255, 255, 255, 0.9); border: 1.5px solid var(--v1-blue); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                    <strong style="font-size: 13px; color: var(--v1-blue);">Edit Data Kode SKU</strong>
+                    <button type="button" onclick="closeEditSku()"
+                        style="background: none; border: none; font-size: 11.5px; font-weight: 700; color: var(--text-muted); cursor: pointer;">✕
+                        Tutup</button>
+                </div>
+                <form id="edit_sku_form" method="POST"
+                    style="display: grid; grid-template-columns: 1.1fr 1.8fr 0.8fr auto; gap: 8px; align-items: center;">
+                    @csrf
+                    @method('PUT')
+                    <input type="text" name="sku_code" id="edit_sku_code" required class="v14-input mono"
+                        style="font-size: 12.5px; padding: 7px 10px;">
+                    <input type="text" name="name" id="edit_sku_name" required class="v14-input"
+                        style="font-size: 12.5px; padding: 7px 10px;">
+                    <input type="number" name="cartons_per_pallet" id="edit_sku_cpp" min="1" required
+                        class="v14-input mono" style="font-size: 12.5px; padding: 7px 10px;">
+                    <button type="submit" class="v14-btn v14-btn-blue"
+                        style="padding: 7px 13px; font-size: 12px;">Simpan</button>
+                </form>
+            </div>
+
+            <!-- Live Search Bar SKU -->
+            <div style="margin-bottom: 12px;">
+                <input type="text" id="sku_live_search" placeholder="Cari cepat Kode SKU atau Nama Produk..."
+                    class="v14-input" style="font-size: 12.5px; padding: 8px 12px;">
+            </div>
+
+            <div class="v14-table-wrap" style="max-height: 290px; overflow-y: auto;">
+                <table class="v14-table" id="sku_master_table">
                     <thead>
                         <tr>
                             <th>Kode SKU</th>
                             <th>Nama Produk</th>
                             <th style="text-align: right;">Isi / Pallet</th>
-                            <th style="text-align: center;">Hapus</th>
+                            <th style="text-align: center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($products as $product)
-                            <tr>
+                            <tr class="sku-row">
                                 <td class="mono" style="font-weight: 700; font-size: 12.5px;">{{ $product->sku_code }}
                                 </td>
                                 <td style="font-size: 13px;">{{ $product->name }}</td>
                                 <td class="mono" style="text-align: right; font-weight: 700; font-size: 13px;">
                                     {{ $product->cartons_per_pallet }} ktn</td>
-                                <td style="text-align: center;">
+                                <td style="text-align: center; white-space: nowrap;">
+                                    <button type="button"
+                                        onclick="openEditSku({{ $product->id }}, {{ Js::from($product->sku_code) }}, {{ Js::from($product->name) }}, {{ $product->cartons_per_pallet }})"
+                                        style="background: rgba(0, 84, 166, 0.1); border: none; color: var(--v1-blue); padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-right: 4px;">
+                                        Edit
+                                    </button>
                                     <form action="{{ route('master.products.destroy', $product) }}" method="POST"
-                                        onsubmit="return confirm('Hapus SKU ini?')">
+                                        style="display: inline;"
+                                        onsubmit="return confirm('Hapus SKU {{ $product->sku_code }}?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
-                                            style="background: none; border: none; color: var(--v1-rose); font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                                            style="background: none; border: none; color: var(--v1-rose); font-size: 12px; font-weight: 700; cursor: pointer;">
                                             Hapus
                                         </button>
                                     </form>
@@ -202,7 +238,7 @@
                 </button>
             </form>
 
-            <!-- Kolom Kanan: Panel Edit/Reset PW (Muncul saat tombol Edit diklik) + Tabel User -->
+            <!-- Kolom Kanan: Panel Edit/Reset PW + Tabel User -->
             <div>
                 <div id="edit_user_panel"
                     style="display: none; background: rgba(255, 255, 255, 0.88); border: 1.5px solid var(--v1-blue); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0, 84, 166, 0.12);">
@@ -335,6 +371,31 @@
             const isHidden = input.type === 'password';
             input.type = isHidden ? 'text' : 'password';
             btn.style.color = isHidden ? 'var(--v1-blue)' : 'var(--text-muted)';
+        }
+
+        function openEditSku(id, code, name, cpp) {
+            const panel = document.getElementById('edit_sku_panel');
+            const form = document.getElementById('edit_sku_form');
+            form.action = `/master-p2/products/${id}`;
+            document.getElementById('edit_sku_code').value = code;
+            document.getElementById('edit_sku_name').value = name;
+            document.getElementById('edit_sku_cpp').value = cpp;
+            panel.style.display = 'block';
+        }
+
+        function closeEditSku() {
+            document.getElementById('edit_sku_panel').style.display = 'none';
+        }
+
+        // Live Search Instan Tabel SKU
+        const skuSearchInput = document.getElementById('sku_live_search');
+        if (skuSearchInput) {
+            skuSearchInput.addEventListener('input', function() {
+                const keyword = this.value.toLowerCase();
+                document.querySelectorAll('#sku_master_table tbody tr.sku-row').forEach(row => {
+                    row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+                });
+            });
         }
 
         function openEditUser(id, name, email, role) {
