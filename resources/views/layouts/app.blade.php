@@ -34,6 +34,14 @@
                     class="v14-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     Overview
                 </a>
+                <a href="{{ route('simulasi') }}"
+                    class="v14-nav-link {{ request()->routeIs('simulasi') ? 'active' : '' }}">
+                    Simulasi
+                </a>
+                <a href="{{ route('aktivitas') }}"
+                    class="v14-nav-link {{ request()->routeIs('aktivitas') ? 'active' : '' }}">
+                    Catat Aktivitas
+                </a>
                 <a href="{{ route('reports.index') }}"
                     class="v14-nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                     Rekap & Laporan
@@ -73,29 +81,67 @@
         </div>
     </header>
 
-    <!-- Main Shell: Floating Left Icon Dock + Workspace -->
+    <!-- Main Shell: Floating Left Icon Dock (SVG Clean) + Workspace -->
     <div class="v14-shell">
-        <!-- Floating Mini Icon Dock -->
-        <aside class="v14-left-dock" title="Navigasi Cepat">
+        <aside class="v14-left-dock" title="Navigasi Halaman">
+            <!-- 1. Overview Dashboard -->
             <a href="{{ route('dashboard') }}"
-                class="v14-dock-btn {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard Overview">
-                📊
+                class="v14-dock-btn {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Overview Dashboard">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
             </a>
-            <a href="{{ route('dashboard') }}#simulasi-section" class="v14-dock-btn" title="Kalkulator Simulasi">
-                🔍
+
+            <!-- 2. Simulasi Kecukupan -->
+            <a href="{{ route('simulasi') }}"
+                class="v14-dock-btn {{ request()->routeIs('simulasi') ? 'active' : '' }}"
+                title="Simulasi Kecukupan Pallet">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
             </a>
-            <a href="{{ route('dashboard') }}#input-section" class="v14-dock-btn" title="Catat Aktivitas">
-                ⚡
+
+            <!-- 3. Catat Aktivitas Gudang -->
+            <a href="{{ route('aktivitas') }}"
+                class="v14-dock-btn {{ request()->routeIs('aktivitas') ? 'active' : '' }}"
+                title="Catat Aktivitas Gudang P2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
             </a>
+
+            <!-- 4. Rekap & Laporan -->
             <a href="{{ route('reports.index') }}"
-                class="v14-dock-btn {{ request()->routeIs('reports.*') ? 'active' : '' }}" title="Rekap & Laporan">
-                📑
+                class="v14-dock-btn {{ request()->routeIs('reports.*') ? 'active' : '' }}"
+                title="Rekap & Laporan Shift">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="8" y1="13" x2="16" y2="13"></line>
+                    <line x1="8" y1="17" x2="13" y2="17"></line>
+                </svg>
             </a>
+
+            <!-- 5. Master P2 (Admin / Supervisor Only) -->
             @if (auth()->user()->isAdmin())
                 <a href="{{ route('master.index') }}"
                     class="v14-dock-btn {{ request()->routeIs('master.*') ? 'active' : '' }}"
-                    title="Master Aset & SKU">
-                    ⚙️
+                    title="Master Aset & SKU P2">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+                        </path>
+                    </svg>
                 </a>
             @endif
         </aside>
@@ -110,7 +156,7 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span
-                        style="background: var(--surface); border: 1px solid var(--border-subtle); padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary);">
+                        style="background: var(--glass-surface-strong); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary);">
                         📅 {{ now()->translatedFormat('l, d F Y') }}
                     </span>
                     @yield('header_actions')

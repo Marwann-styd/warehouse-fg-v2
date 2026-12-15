@@ -83,6 +83,64 @@ class DashboardController extends Controller
         ));
     }
 
+    public function simulasi()
+    {
+        $status = WarehouseStatus::firstOrCreate(
+            ['warehouse_code' => 'P2'],
+            [
+                'warehouse_name' => 'Gudang Finished Goods P2',
+                'max_capacity_slots' => 500,
+                'used_slots' => 0,
+                'total_pallets' => 500,
+                'used_pallets' => 0,
+                'damaged_pallets' => 0,
+            ]
+        );
+
+        $products = Product::where('is_active', true)->orderBy('sku_code')->get();
+
+        return view('dashboard.simulasi', compact('status', 'products'));
+    }
+
+    public function aktivitas(Request $request)
+    {
+        $status = WarehouseStatus::firstOrCreate(
+            ['warehouse_code' => 'P2'],
+            [
+                'warehouse_name' => 'Gudang Finished Goods P2',
+                'max_capacity_slots' => 500,
+                'used_slots' => 0,
+                'total_pallets' => 500,
+                'used_pallets' => 0,
+                'damaged_pallets' => 0,
+            ]
+        );
+
+        $products = Product::where('is_active', true)->orderBy('sku_code')->get();
+
+        $today = now()->toDateString();
+        $todayLogs = DailyLog::with(['user', 'product'])
+            ->whereDate('log_date', $today)
+            ->latest()
+            ->get();
+
+        $hour = now()->hour;
+        $currentShift = ($hour >= 6 && $hour < 14) ? 'Shift 1' : (($hour >= 14 && $hour < 22) ? 'Shift 2' : 'Shift 3');
+
+        // Menangkap parameter ?type=IN atau ?type=OUT dari tombol cepat di Dashboard
+        $selectedType = in_array($request->query('type'), ['IN', 'OUT', 'ADD_PALLET', 'DAMAGED', 'REPAIR', 'DISPOSE'])
+            ? $request->query('type')
+            : 'IN';
+
+        return view('dashboard.aktivitas', compact(
+            'status',
+            'products',
+            'todayLogs',
+            'currentShift',
+            'selectedType'
+        ));
+    }
+
     public function storeLog(Request $request)
     {
         $validated = $request->validate([

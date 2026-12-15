@@ -5,22 +5,81 @@
 
 @section('header_actions')
     <a href="{{ route('reports.export', ['start_date' => $startDate, 'end_date' => $endDate, 'shift' => $shift]) }}"
-        class="v14-btn v14-btn-blue" style="padding: 8px 15px; font-size: 12.5px;">
-        📥 Export CSV
+        class="v14-btn v14-btn-blue no-print" style="padding: 8px 15px; font-size: 12.5px;">
+        Export CSV
     </a>
-    <button type="button" onclick="window.print()" class="v14-btn v14-btn-emerald"
+    <button type="button" onclick="window.print()" class="v14-btn v14-btn-emerald no-print"
         style="padding: 8px 15px; font-size: 12.5px;">
-        🖨️ Cetak Laporan
+        Cetak Laporan
     </button>
 @endsection
 
 @section('content')
+    <!-- ======================================================================
+             KOP BERITA ACARA RESMI (Hanya Muncul Saat Dicetak / Print)
+             ====================================================================== -->
+    <div class="print-only-header">
+        <div
+            style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2.5px solid #0f172a; padding-bottom: 12px; margin-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <img src="{{ asset('images/indofood-logo.svg') }}" alt="Indofood" style="height: 32px; width: auto;"
+                    onerror="this.style.display='none';">
+                <div>
+                    <div
+                        style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #475569;">
+                        Warehouse Finished Goods — Gudang P2
+                    </div>
+                    <h1 style="font-size: 17px; font-weight: 800; color: #0f172a; margin: 2px 0 0;">
+                        BERITA ACARA & REKAP SERAH TERIMA PALLET
+                    </h1>
+                </div>
+            </div>
+            <div style="text-align: right; font-size: 11px; color: #334155; line-height: 1.5;">
+                <div><strong>Periode:</strong> {{ \Carbon\Carbon::parse($startDate)->format('d/m/Y') }} s/d
+                    {{ \Carbon\Carbon::parse($endDate)->format('d/m/Y') }}</div>
+                <div><strong>Filter Shift:</strong> {{ $shift === 'ALL' ? 'Semua Shift (1, 2, 3)' : $shift }}</div>
+                <div><strong>Dicetak:</strong> {{ now()->format('d/m/Y H:i') }} WIB</div>
+            </div>
+        </div>
+
+        @if ($status)
+            <div
+                style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; background: #f8fafc; font-size: 11px;">
+                <div>
+                    <div style="color: #64748b;">Total Aset P2</div>
+                    <strong class="mono" style="font-size: 13px;">{{ number_format($status->total_pallets) }} plt</strong>
+                </div>
+                <div>
+                    <div style="color: #64748b;">Pallet Kosong</div>
+                    <strong class="mono"
+                        style="font-size: 13px; color: #059669;">{{ number_format($status->available_pallets) }}
+                        plt</strong>
+                </div>
+                <div>
+                    <div style="color: #64748b;">Pallet Terpakai</div>
+                    <strong class="mono" style="font-size: 13px;">{{ number_format($status->used_pallets) }} plt</strong>
+                </div>
+                <div>
+                    <div style="color: #64748b;">Pallet Rusak</div>
+                    <strong class="mono"
+                        style="font-size: 13px; color: #e11d48;">{{ number_format($status->damaged_pallets) }} plt</strong>
+                </div>
+                <div>
+                    <div style="color: #64748b;">Sisa Slot Ruang</div>
+                    <strong class="mono"
+                        style="font-size: 13px; color: #0054a6;">{{ number_format($status->available_slots) }} /
+                        {{ number_format($status->max_capacity_slots) }}</strong>
+                </div>
+            </div>
+        @endif
+    </div>
+
     <!-- Bar Filter Tanggal & Shift -->
     <div class="v14-card no-print" style="padding: 16px 22px; margin-bottom: 20px;">
         <form method="GET" action="{{ route('reports.index') }}"
             style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
             <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">
-                🔎 Filter Periode & Shift Kerja
+                Filter Periode & Shift Kerja
             </div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
                 <input type="date" name="start_date" value="{{ $startDate }}" class="v14-input mono"
@@ -45,7 +104,7 @@
     </div>
 
     <!-- Ringkasan Serah Terima per Shift (Bento 3 Kolom) -->
-    <div
+    <div class="print-shift-grid"
         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 20px;">
         @foreach ($shiftSummary as $shiftName => $data)
             <div class="v14-card" style="padding: 20px 22px;">
@@ -54,7 +113,7 @@
                     <span class="v14-pill dispose">Serah Terima</span>
                 </div>
                 <div
-                    style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+                    style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; padding-top: 12px; border-top: 1px solid rgba(15, 23, 42, 0.08);">
                     <div>
                         <div style="font-size: 11.5px; font-weight: 600; color: var(--text-muted);">Masuk</div>
                         <div class="mono"
@@ -82,7 +141,7 @@
     @if ($skuSummary->isNotEmpty())
         <div class="v14-card" style="margin-bottom: 20px;">
             <div class="v14-card-header">
-                <h2 class="v14-card-title">📦 Ringkasan Pergerakan per Kode SKU</h2>
+                <h2 class="v14-card-title">Ringkasan Pergerakan per Kode SKU</h2>
             </div>
             <div class="v14-table-wrap">
                 <table class="v14-table">
@@ -127,7 +186,7 @@
     <!-- Tabel Detail Log -->
     <div class="v14-card">
         <div class="v14-card-header">
-            <h2 class="v14-card-title">📋 Detail Riwayat Pergerakan</h2>
+            <h2 class="v14-card-title">Detail Riwayat Pergerakan</h2>
         </div>
         <div class="v14-table-wrap">
             <table class="v14-table">
@@ -196,25 +255,96 @@
             </div>
         </div>
 
+        <!-- ======================================================================
+                 KOLOM TANDA TANGAN BASAH SERAH TERIMA (Hanya Muncul Saat Dicetak)
+                 ====================================================================== -->
+        <div class="print-only-signatures">
+            <div
+                style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; text-align: center; margin-top: 28px; font-size: 11.5px; color: #1e293b; break-inside: avoid;">
+                <div>
+                    <div style="font-weight: 700;">Diserahkan Oleh,</div>
+                    <div style="font-size: 10.5px; color: #64748b;">Petugas Gudang P2 (Shift Berjalan)</div>
+                    <div style="height: 58px;"></div>
+                    <div
+                        style="border-top: 1px solid #334155; width: 78%; margin: 0 auto; padding-top: 4px; font-weight: 700;">
+                        {{ auth()->user()->name }}
+                    </div>
+                </div>
+
+                <div>
+                    <div style="font-weight: 700;">Diterima Oleh,</div>
+                    <div style="font-size: 10.5px; color: #64748b;">Petugas Gudang P2 (Shift Berikutnya)</div>
+                    <div style="height: 58px;"></div>
+                    <div style="border-top: 1px solid #334155; width: 78%; margin: 0 auto; padding-top: 4px; color: #64748b;">
+                        ( ........................................ )
+                    </div>
+                </div>
+
+                <div>
+                    <div style="font-weight: 700;">Diketahui & Disetujui,</div>
+                    <div style="font-size: 10.5px; color: #64748b;">Supervisor / Kepala Gudang P2</div>
+                    <div style="height: 58px;"></div>
+                    <div style="border-top: 1px solid #334155; width: 78%; margin: 0 auto; padding-top: 4px; color: #64748b;">
+                        ( ........................................ )
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <style>
+            .print-only-header,
+            .print-only-signatures {
+                display: none;
+            }
+
             @media print {
+                body.wms-body {
+                    background: #ffffff !important;
+                }
+
+                body.wms-body::before {
+                    display: none !important;
+                }
 
                 .v14-topbar,
                 .v14-left-dock,
+                .v14-greeting-row,
                 .no-print {
                     display: none !important;
+                }
+
+                .print-only-header,
+                .print-only-signatures {
+                    display: block !important;
                 }
 
                 .v14-shell {
                     padding: 0 !important;
                     max-width: 100% !important;
+                    display: block !important;
+                }
+
+                .print-shift-grid {
+                    grid-template-columns: repeat(3, 1fr) !important;
+                    gap: 10px !important;
+                    margin-bottom: 14px !important;
                 }
 
                 .v14-card {
+                    background: #ffffff !important;
+                    backdrop-filter: none !important;
                     box-shadow: none !important;
                     border: 1px solid #cbd5e1 !important;
-                    border-radius: 8px !important;
+                    border-radius: 6px !important;
+                    padding: 12px 14px !important;
+                    margin-bottom: 14px !important;
                     break-inside: avoid;
+                }
+
+                .v14-table th,
+                .v14-table td {
+                    padding: 6px 8px !important;
+                    font-size: 11px !important;
                 }
             }
         </style>

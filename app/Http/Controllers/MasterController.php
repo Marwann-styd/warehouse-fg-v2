@@ -79,7 +79,6 @@ class MasterController extends Controller
         return back()->with('success', 'Kode SKU berhasil dihapus.');
     }
 
-    // Download Template CSV untuk Import SKU massal
     public function downloadSkuTemplate()
     {
         $this->authorizeAdmin();
@@ -100,7 +99,6 @@ class MasterController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
-    // Import SKU massal dari file CSV
     public function importProducts(Request $request)
     {
         $this->authorizeAdmin();
@@ -110,11 +108,10 @@ class MasterController extends Controller
         ]);
 
         $file = fopen($request->file('csv_file')->getRealPath(), 'r');
-        $header = fgetcsv($file); // Lewati baris header pertama
+        $header = fgetcsv($file);
 
         $imported = 0;
         while (($row = fgetcsv($file)) !== false) {
-            // Support delimiter koma (,) maupun titik koma (;) dari Excel Indonesia
             if (count($row) === 1 && str_contains($row[0], ';')) {
                 $row = explode(';', $row[0]);
             }
@@ -166,5 +163,49 @@ class MasterController extends Controller
         ]);
 
         return back()->with('success', 'Akun pengguna baru berhasil dibuat!');
+    }
+
+    // Edit Data & Reset Password Akun Petugas / Supervisor
+    public function updateUser(Request $request, User $user)
+    {
+        $this->authorizeAdmin();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'unique:users,email,' . $user->id],
+            'role' => ['required', 'in:admin,petugas'],
+            'password' => ['nullable', 'string', 'min:6'],
+        ]);
+
+        $data = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+        ];
+
+        if (!empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($data);
+
+        return back()->with('success', "Data akun {$user->name} berhasil diperbarui!");
+    }
+
+    // Hapus Akun Pengguna
+    public function destroyUser(User $user)
+    {
+        $this->authorizeAdmin();
+
+        if ($user->id === Auth::id()) {
+            return back()->with('error', 'Gagal! Anda tidak dapat menghapus akun yang sedang Anda gunakan.');
+        }
+
+        try {
+            $user->delete();
+            return back()->with('success', "Akun {$user->name} berhasil dihapus.");
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Akun tidak dapat dihapus karena masih memiliki riwayat catatan aktivitas Gudang P2.');
+        }
     }
 }

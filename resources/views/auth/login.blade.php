@@ -99,11 +99,35 @@
                         <input type="email" name="email" value="{{ old('email', 'petugas@p2.local') }}" required
                             class="v14-input" style="background: #ffffff; border-color: #cbd5e1;">
                     </div>
+
                     <div>
                         <label class="v14-label">Password</label>
-                        <input type="password" name="password" value="password" required class="v14-input"
-                            style="background: #ffffff; border-color: #cbd5e1;">
+                        <div style="position: relative; display: flex; align-items: center;">
+                            <input type="password" name="password" id="login_password" value="password" required
+                                class="v14-input"
+                                style="background: #ffffff; border-color: #cbd5e1; padding-right: 44px;">
+                            <button type="button" id="toggle_login_pw" title="Lihat / Sembunyikan Password"
+                                style="position: absolute; right: 10px; background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px;">
+                                <!-- Icon Mata Terbuka -->
+                                <svg id="eye_open_login" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <!-- Icon Mata Tertutup -->
+                                <svg id="eye_closed_login" style="display: none;" width="18" height="18"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                                    </path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
+
                     <button type="submit" class="v14-btn v14-btn-blue"
                         style="width: 100%; padding: 12px; font-size: 14px; margin-top: 4px;">
                         Masuk ke Dashboard P2 →
@@ -123,6 +147,20 @@
             </div>
         </div>
     </div>
+
+    <script>
+        const pwInput = document.getElementById('login_password');
+        const toggleBtn = document.getElementById('toggle_login_pw');
+        const eyeOpen = document.getElementById('eye_open_login');
+        const eyeClosed = document.getElementById('eye_closed_login');
+
+        toggleBtn.addEventListener('click', () => {
+            const isHidden = pwInput.type === 'password';
+            pwInput.type = isHidden ? 'text' : 'password';
+            eyeOpen.style.display = isHidden ? 'none' : 'block';
+            eyeClosed.style.display = isHidden ? 'block' : 'none';
+        });
+    </script>
 </body>
 
 </html>
