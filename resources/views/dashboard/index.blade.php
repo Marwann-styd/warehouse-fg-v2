@@ -1,8 +1,7 @@
 @extends('layouts.app')
 
 @section('page_title', 'Selamat Datang, ' . auth()->user()->name)
-@section('page_subtitle', $status->warehouse_name . ' (' . $status->warehouse_code . ') — Monitoring Fisik Pallet &
-    Kapasitas Ruang Real-Time')
+@section('page_subtitle', 'Gudang Finished Goods P2 — Monitoring Fisik Pallet & Kapasitas Ruang')
 
 @section('header_actions')
     <a href="{{ route('simulasi') }}" class="v14-btn v14-btn-soft" style="padding: 8px 15px; font-size: 12.5px;">
@@ -10,7 +9,7 @@
     </a>
     @if (auth()->user()->isAdmin())
         <a href="{{ route('master.index') }}" class="v14-btn v14-btn-dark" style="padding: 8px 15px; font-size: 12.5px;">
-            Master P2
+            Master Data
         </a>
     @endif
 @endsection
@@ -31,11 +30,22 @@
 
         $hasAlert = $palletLevel !== 'safe' || $slotLevel !== 'safe';
         $isCritical = $palletLevel === 'critical' || $slotLevel === 'critical';
+
+        // Terjemahan singkatan hari grafik mingguan ke Bahasa Indonesia
+        $dayMapId = [
+            'Sun' => 'Min',
+            'Mon' => 'Sen',
+            'Tue' => 'Sel',
+            'Wed' => 'Rab',
+            'Thu' => 'Kam',
+            'Fri' => 'Jum',
+            'Sat' => 'Sab',
+        ];
     @endphp
 
     <!-- ======================================================================
-         SMART EARLY WARNING BANNER (Otomatis Muncul Jika Pallet / Slot < 25%)
-         ====================================================================== -->
+             PERINGATAN DINI KAPASITAS GUDANG P2 (Muncul Jika Pallet / Slot < 25%)
+             ====================================================================== -->
     @if ($hasAlert)
         <div
             style="
@@ -77,14 +87,14 @@
                 </div>
             </div>
 
-            <div style="display: flex; gap: 8px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <a href="{{ route('simulasi') }}" class="v14-btn v14-btn-soft" style="padding: 7px 13px; font-size: 12px;">
                     Cek Simulasi Masuk
                 </a>
                 @if ($palletLevel !== 'safe' && $status->damaged_pallets > 0)
                     <a href="{{ route('aktivitas', ['type' => 'REPAIR']) }}" class="v14-btn v14-btn-dark"
                         style="padding: 7px 13px; font-size: 12px;">
-                        Input Repair ({{ $status->damaged_pallets }} Bad)
+                        Catat Perbaikan ({{ $status->damaged_pallets }} Rusak)
                     </a>
                 @endif
             </div>
@@ -92,10 +102,10 @@
     @endif
 
     <!-- ======================================================================
-         BENTO GRID 3 KOLOM (Overview Ringkas & Tajam)
-         ====================================================================== -->
+             BENTO GRID 3 KOLOM (Ringkasan Stok & Kapasitas Gudang P2)
+             ====================================================================== -->
     <div class="v14-bento-3col">
-        <!-- KOLOM 1 (KIRI): Hero Card Sisa Fisik Pallet + Quick Actions ke Halaman Aktivitas -->
+        <!-- KOLOM 1 (KIRI): Sisa Fisik Pallet Kosong -->
         <div class="v14-card"
             style="display: flex; flex-direction: column; justify-content: space-between; {{ $palletLevel === 'critical' ? 'border-color: rgba(244, 63, 94, 0.55);' : '' }}">
             <div>
@@ -119,10 +129,10 @@
                 </div>
 
                 <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 6px;">
-                    Dari total aset <strong class="mono">{{ $status->total_pallets }}</strong> pallet terdaftar di P2
+                    Dari total aset <strong class="mono">{{ $status->total_pallets }}</strong> pallet terdaftar
                 </div>
 
-                <!-- 2 Tombol Aksi Cepat -> Pindah ke Halaman /aktivitas -->
+                <!-- 2 Tombol Aksi Cepat -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px;">
                     <a href="{{ route('aktivitas', ['type' => 'IN']) }}" class="v14-btn v14-btn-dark"
                         style="padding: 10px 12px;">
@@ -138,7 +148,7 @@
             <!-- Progress Bar Kapasitas Ruang P2 -->
             <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(15, 23, 42, 0.08);">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
-                    <span style="font-weight: 600; color: var(--text-secondary);">Okupansi Ruang P2</span>
+                    <span style="font-weight: 600; color: var(--text-secondary);">Okupansi Ruang Penyimpanan</span>
                     <strong class="mono"
                         style="color: {{ $slotLevel === 'critical' ? 'var(--v1-rose)' : ($slotLevel === 'warning' ? 'var(--v1-amber)' : 'var(--v1-blue)') }};">
                         {{ $status->used_slots }}/{{ $status->max_capacity_slots }}
@@ -158,9 +168,9 @@
             </div>
         </div>
 
-        <!-- KOLOM 2 (TENGAH): Grid 2x2 (1 Highlight Card Navy-Blue + 3 Metric Cards) -->
+        <!-- KOLOM 2 (TENGAH): Grid 2x2 Metrik Harian -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-            <!-- Kartu Highlight Gradient V1 (Otomatis berubah warna jika slot kritis/menipis) -->
+            <!-- Kartu Highlight Sisa Slot Ruang -->
             <div class="v14-highlight-card"
                 style="{{ $slotLevel === 'critical' ? 'background: linear-gradient(145deg, #881337 0%, #e11d48 100%); box-shadow: 0 12px 26px rgba(225, 29, 72, 0.3);' : ($slotLevel === 'warning' ? 'background: linear-gradient(145deg, #78350f 0%, #d97706 100%); box-shadow: 0 12px 26px rgba(217, 119, 6, 0.28);' : '') }}">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -170,7 +180,7 @@
                     </span>
                     <span
                         style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;">
-                        {{ $slotLevel === 'critical' ? 'PENUH' : ($slotLevel === 'warning' ? 'MENIPIS' : $status->warehouse_code) }}
+                        {{ $slotLevel === 'critical' ? 'PENUH' : ($slotLevel === 'warning' ? 'MENIPIS' : 'TERSEDIA') }}
                     </span>
                 </div>
                 <div style="margin: 10px 0;">
@@ -181,7 +191,7 @@
                 </div>
                 <div
                     style="font-size: 11px; opacity: 0.85; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 8px;">
-                    Kapasitas Max: <strong class="mono">{{ $status->max_capacity_slots }}</strong> Slot
+                    Kapasitas Maksimal: <strong class="mono">{{ $status->max_capacity_slots }}</strong> Slot
                 </div>
             </div>
 
@@ -216,7 +226,7 @@
                 <div style="font-size: 11.5px; color: var(--text-muted);">Pengiriman / DO hari ini</div>
             </div>
 
-            <!-- Mini Card 4: Terpakai & Rusak -->
+            <!-- Mini Card 4: Pallet Terpakai & Rusak -->
             <div class="v14-mini-metric">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                     <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">Pallet Terpakai</span>
@@ -228,7 +238,7 @@
                         style="font-size: 26px; font-weight: 800; color: var(--text-primary);">{{ $status->used_pallets }}</span>
                     <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">plt</span>
                 </div>
-                <div style="font-size: 11.5px; color: var(--v1-rose); font-weight: 600;">Rusak (Bad): <span
+                <div style="font-size: 11.5px; color: var(--v1-rose); font-weight: 600;">Pallet Rusak: <span
                         class="mono">{{ $status->damaged_pallets }}</span> plt</div>
             </div>
         </div>
@@ -238,7 +248,7 @@
             <div>
                 <div class="v14-card-header" style="margin-bottom: 4px;">
                     <span class="v14-card-title">Aktivitas 7 Hari Terakhir</span>
-                    <span style="font-size: 11.5px; font-weight: 700; color: var(--v1-blue);">IN + OUT</span>
+                    <span style="font-size: 11.5px; font-weight: 700; color: var(--v1-blue);">MASUK + KELUAR</span>
                 </div>
                 <p style="font-size: 12px; color: var(--text-muted);">Total volume pergerakan pallet mingguan</p>
             </div>
@@ -247,6 +257,7 @@
                 @foreach ($weeklyStats as $dayStat)
                     @php
                         $pct = $dayStat['total'] > 0 ? max(14, round(($dayStat['total'] / $maxWeeklyVolume) * 100)) : 6;
+                        $hariId = $dayMapId[$dayStat['day']] ?? $dayStat['day'];
                     @endphp
                     <div class="v14-bar-col"
                         title="{{ $dayStat['date'] }}: Masuk +{{ $dayStat['in'] }} | Keluar -{{ $dayStat['out'] }}">
@@ -260,7 +271,7 @@
                         </div>
                         <span
                             style="font-size: 11px; font-weight: {{ $dayStat['is_today'] ? '800' : '600' }}; color: {{ $dayStat['is_today'] ? 'var(--text-primary)' : 'var(--text-muted)' }};">
-                            {{ $dayStat['day'] }}
+                            {{ $hariId }}
                         </span>
                     </div>
                 @endforeach
@@ -269,16 +280,16 @@
     </div>
 
     <!-- ======================================================================
-         RECENT ACTIVITIES HARI INI (Full Width Clean Bento Table)
-         ====================================================================== -->
+             AKTIVITAS HARI INI (Tabel Log Transaksi Terbaru)
+             ====================================================================== -->
     <div class="v14-card">
         <div class="v14-card-header">
             <div>
-                <h2 class="v14-card-title">Recent Activities — Gudang P2 ({{ now()->format('d M Y') }})</h2>
-                <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Log transaksi terbaru yang tercatat
-                    pada hari ini</p>
+                <h2 class="v14-card-title">Aktivitas Hari Ini ({{ now()->locale('id')->translatedFormat('d M Y') }})</h2>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Catatan transaksi terbaru yang
+                    terekam pada hari ini</p>
             </div>
-            <div style="display: flex; gap: 8px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <a href="{{ route('aktivitas') }}" class="v14-btn v14-btn-blue"
                     style="padding: 7px 14px; font-size: 12px;">
                     + Catat Baru
@@ -296,7 +307,7 @@
                     <tr>
                         <th>Jam / Shift</th>
                         <th>Aktivitas</th>
-                        <th>SKU</th>
+                        <th>Kode SKU</th>
                         <th style="text-align: right;">Pallet</th>
                         <th>Petugas</th>
                         <th>Keterangan</th>
@@ -330,7 +341,7 @@
                                     @break
 
                                     @case('REPAIR')
-                                        <span class="v14-pill repair">REPAIR</span>
+                                        <span class="v14-pill repair">PERBAIKAN</span>
                                     @break
 
                                     @case('DISPOSE')
@@ -346,7 +357,7 @@
                             <td style="font-size: 12.5px; color: var(--text-secondary);">{{ $log->notes ?? '-' }}</td>
                             <td style="text-align: center;">
                                 <form action="{{ route('logs.destroy', $log) }}" method="POST"
-                                    onsubmit="return confirm('Batalkan log ini dan kembalikan stok?')">
+                                    onsubmit="return confirm('Batalkan catatan transaksi ini dan kembalikan stok?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"

@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
-@section('page_title', 'Master Aset Pallet, Kapasitas & SKU — Gudang P2')
-@section('page_subtitle', 'Pengaturan fisik pallet P2, kapasitas maksimal ruang, import massal SKU, dan manajemen akun
-    petugas.')
+@section('page_title', 'Master Data Aset, Kapasitas & SKU')
+@section('page_subtitle', 'Pengaturan total fisik pallet, kapasitas maksimal ruang, impor massal SKU, dan pengelolaan
+    akun pengguna.')
 
 @section('content')
-    <!-- Grid Atas: Pengaturan Aset P2 & Master Kode SKU -->
+    <!-- Grid Atas: Pengaturan Aset & Daftar Kode SKU -->
     <div
         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 20px; align-items: start; margin-bottom: 20px;">
-        <!-- Form Update Aset Pallet & Kapasitas P2 -->
+        <!-- Form Pengaturan Aset Pallet & Kapasitas Ruang -->
         <div class="v14-card">
             <div class="v14-card-header">
-                <h2 class="v14-card-title">Pengaturan Fisik Pallet & Kapasitas Gudang P2</h2>
+                <h2 class="v14-card-title">Pengaturan Fisik Pallet & Kapasitas Ruang</h2>
             </div>
             <form action="{{ route('master.status.update') }}" method="POST"
                 style="display: flex; flex-direction: column; gap: 14px;">
@@ -26,21 +26,21 @@
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                     <div>
-                        <label class="v14-label">Total Aset Fisik Pallet P2 *</label>
+                        <label class="v14-label">Total Aset Fisik Pallet *</label>
                         <input type="number" name="total_pallets"
                             value="{{ old('total_pallets', $status->total_pallets) }}" min="1" required
                             class="v14-input mono" style="font-weight: 700;">
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Ubah angka ini jika ada
-                            penambahan/pengurangan aset pallet P2.</div>
+                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Sesuaikan angka ini jika
+                            ada penambahan atau pengurangan aset pallet.</div>
                     </div>
 
                     <div>
-                        <label class="v14-label">Kapasitas Maksimal Slot P2 *</label>
+                        <label class="v14-label">Kapasitas Maksimal Slot *</label>
                         <input type="number" name="max_capacity_slots"
                             value="{{ old('max_capacity_slots', $status->max_capacity_slots) }}" min="1" required
                             class="v14-input mono" style="font-weight: 700;">
                         <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Daya tampung maksimal
-                            ruang Gudang P2.</div>
+                            ruang penyimpanan Gudang P2.</div>
                     </div>
                 </div>
 
@@ -52,42 +52,42 @@
                             min="0" required class="v14-input mono">
                     </div>
                     <div>
-                        <label class="v14-label">Pallet Rusak (Bad)</label>
+                        <label class="v14-label">Pallet Rusak</label>
                         <input type="number" name="damaged_pallets"
                             value="{{ old('damaged_pallets', $status->damaged_pallets) }}" min="0" required
                             class="v14-input mono" style="color: var(--v1-rose); font-weight: 700;">
                     </div>
                     <div>
-                        <label class="v14-label">Slot P2 Terisi</label>
+                        <label class="v14-label">Slot Ruang Terisi</label>
                         <input type="number" name="used_slots" value="{{ old('used_slots', $status->used_slots) }}"
                             min="0" required class="v14-input mono">
                     </div>
                 </div>
 
                 <button type="submit" class="v14-btn v14-btn-emerald" style="width: 100%; padding: 11px; margin-top: 4px;">
-                    Simpan Perubahan Data P2
+                    Simpan Perubahan Data Gudang
                 </button>
             </form>
         </div>
 
-        <!-- Master Kode SKU Gudang P2 + Import CSV + Edit + Live Search -->
+        <!-- Daftar Kode SKU + Impor CSV + Edit + Pencarian Cepat -->
         <div class="v14-card">
             <div class="v14-card-header">
-                <h2 class="v14-card-title">Daftar Kode SKU Gudang P2 ({{ $products->count() }})</h2>
+                <h2 class="v14-card-title">Daftar Kode SKU ({{ $products->count() }})</h2>
                 <a href="{{ route('master.products.template') }}" class="v14-btn v14-btn-soft"
                     style="padding: 6px 12px; font-size: 12px; color: var(--v1-blue);">
                     Template CSV
                 </a>
             </div>
 
-            <!-- Form Import Massal CSV -->
+            <!-- Form Impor Massal CSV -->
             <form action="{{ route('master.products.import') }}" method="POST" enctype="multipart/form-data"
                 style="background: rgba(255, 255, 255, 0.55); border: 1.5px dashed rgba(0, 84, 166, 0.3); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
                 @csrf
                 <input type="file" name="csv_file" accept=".csv,.txt" required
                     style="font-size: 12.5px; color: var(--text-secondary); flex: 1; min-width: 180px;">
                 <button type="submit" class="v14-btn v14-btn-blue" style="padding: 8px 14px; font-size: 12px;">
-                    Import CSV
+                    Impor CSV
                 </button>
             </form>
 
@@ -106,11 +106,11 @@
                 </button>
             </form>
 
-            <!-- Panel Edit SKU (Muncul saat tombol Edit SKU diklik) -->
+            <!-- Panel Ubah SKU (Muncul saat tombol Ubah diklik) -->
             <div id="edit_sku_panel"
                 style="display: none; background: rgba(255, 255, 255, 0.9); border: 1.5px solid var(--v1-blue); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                    <strong style="font-size: 13px; color: var(--v1-blue);">Edit Data Kode SKU</strong>
+                    <strong style="font-size: 13px; color: var(--v1-blue);">Ubah Data Kode SKU</strong>
                     <button type="button" onclick="closeEditSku()"
                         style="background: none; border: none; font-size: 11.5px; font-weight: 700; color: var(--text-muted); cursor: pointer;">✕
                         Tutup</button>
@@ -130,9 +130,9 @@
                 </form>
             </div>
 
-            <!-- Live Search Bar SKU -->
+            <!-- Pencarian Cepat SKU -->
             <div style="margin-bottom: 12px;">
-                <input type="text" id="sku_live_search" placeholder="Cari cepat Kode SKU atau Nama Produk..."
+                <input type="text" id="sku_live_search" placeholder="Cari cepat kode SKU atau nama produk..."
                     class="v14-input" style="font-size: 12.5px; padding: 8px 12px;">
             </div>
 
@@ -158,11 +158,11 @@
                                     <button type="button"
                                         onclick="openEditSku({{ $product->id }}, {{ Js::from($product->sku_code) }}, {{ Js::from($product->name) }}, {{ $product->cartons_per_pallet }})"
                                         style="background: rgba(0, 84, 166, 0.1); border: none; color: var(--v1-blue); padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-right: 4px;">
-                                        Edit
+                                        Ubah
                                     </button>
                                     <form action="{{ route('master.products.destroy', $product) }}" method="POST"
                                         style="display: inline;"
-                                        onsubmit="return confirm('Hapus SKU {{ $product->sku_code }}?')">
+                                        onsubmit="return confirm('Hapus kode SKU {{ $product->sku_code }}?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
@@ -175,7 +175,7 @@
                         @empty
                             <tr>
                                 <td colspan="4" style="padding: 24px; text-align: center; color: var(--text-muted);">
-                                    Belum ada data SKU.</td>
+                                    Belum ada data kode SKU.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -184,18 +184,18 @@
         </div>
     </div>
 
-    <!-- Kelola Akun Petugas & Supervisor -->
+    <!-- Pengelolaan Akun Petugas & Supervisor -->
     <div class="v14-card">
         <div class="v14-card-header">
             <div>
-                <h2 class="v14-card-title">Kelola Akun Pengguna Gudang P2</h2>
-                <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Tambah akun baru, edit role, reset
-                    password petugas yang lupa, atau hapus akun nonaktif.</p>
+                <h2 class="v14-card-title">Pengelolaan Akun Pengguna Gudang P2</h2>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Tambah akun baru, ubah peran akses,
+                    atur ulang kata sandi petugas, atau hapus akun nonaktif.</p>
             </div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 22px; align-items: start;" class="v14-users-grid">
-            <!-- Form Buat Akun Baru + Eye Toggle -->
+            <!-- Form Buat Akun Baru -->
             <form action="{{ route('master.users.store') }}" method="POST"
                 style="display: flex; flex-direction: column; gap: 11px;">
                 @csrf
@@ -205,24 +205,24 @@
                         style="font-size: 13.5px;">
                 </div>
                 <div>
-                    <label class="v14-label">Email Login *</label>
-                    <input type="email" name="email" placeholder="contoh@p2.local" required class="v14-input"
+                    <label class="v14-label">Email Masuk *</label>
+                    <input type="email" name="email" placeholder="nama@p2.local" required class="v14-input"
                         style="font-size: 13.5px;">
                 </div>
                 <div>
-                    <label class="v14-label">Hak Akses (Role) *</label>
+                    <label class="v14-label">Peran Akses *</label>
                     <select name="role" class="v14-select" style="font-size: 13px; font-weight: 600;">
                         <option value="petugas">Petugas Lapangan</option>
                         <option value="admin">Supervisor / Admin</option>
                     </select>
                 </div>
                 <div>
-                    <label class="v14-label">Password Baru (Min. 6 Karakter) *</label>
+                    <label class="v14-label">Kata Sandi Baru (Min. 6 Karakter) *</label>
                     <div style="position: relative; display: flex; align-items: center;">
-                        <input type="password" name="password" id="create_user_pw" placeholder="Masukkan password..."
+                        <input type="password" name="password" id="create_user_pw" placeholder="Masukkan kata sandi..."
                             required class="v14-input" style="font-size: 13px; padding-right: 40px;">
                         <button type="button" onclick="togglePasswordVisibility('create_user_pw', this)"
-                            title="Lihat / Sembunyikan Password"
+                            title="Lihat / Sembunyikan Kata Sandi"
                             style="position: absolute; right: 10px; background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; padding: 4px;">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -238,12 +238,12 @@
                 </button>
             </form>
 
-            <!-- Kolom Kanan: Panel Edit/Reset PW + Tabel User -->
+            <!-- Kolom Kanan: Panel Ubah Akun & Reset Sandi + Tabel Pengguna -->
             <div>
                 <div id="edit_user_panel"
                     style="display: none; background: rgba(255, 255, 255, 0.88); border: 1.5px solid var(--v1-blue); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0, 84, 166, 0.12);">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-                        <strong style="font-size: 14px; color: var(--v1-blue);">Edit Akun & Reset Password</strong>
+                        <strong style="font-size: 14px; color: var(--v1-blue);">Ubah Akun & Atur Ulang Kata Sandi</strong>
                         <button type="button" onclick="closeEditUser()"
                             style="background: none; border: none; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: pointer;">
                             ✕ Tutup
@@ -260,12 +260,12 @@
                                 style="font-size: 13px;">
                         </div>
                         <div>
-                            <label class="v14-label">Email Login</label>
+                            <label class="v14-label">Email Masuk</label>
                             <input type="email" name="email" id="edit_user_email" required class="v14-input"
                                 style="font-size: 13px;">
                         </div>
                         <div>
-                            <label class="v14-label">Role</label>
+                            <label class="v14-label">Peran Akses</label>
                             <select name="role" id="edit_user_role" class="v14-select"
                                 style="font-size: 13px; font-weight: 600;">
                                 <option value="petugas">Petugas Lapangan</option>
@@ -273,13 +273,13 @@
                             </select>
                         </div>
                         <div>
-                            <label class="v14-label">Password Baru (Kosongkan jika tetap)</label>
+                            <label class="v14-label">Kata Sandi Baru (Kosongkan jika tetap)</label>
                             <div style="position: relative; display: flex; align-items: center;">
                                 <input type="password" name="password" id="edit_user_pw"
-                                    placeholder="Isi PW baru jika lupa..." class="v14-input"
+                                    placeholder="Isi sandi baru jika lupa..." class="v14-input"
                                     style="font-size: 13px; padding-right: 40px;">
                                 <button type="button" onclick="togglePasswordVisibility('edit_user_pw', this)"
-                                    title="Lihat / Sembunyikan Password"
+                                    title="Lihat / Sembunyikan Kata Sandi"
                                     style="position: absolute; right: 10px; background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; padding: 4px;">
                                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
                                         stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -306,7 +306,7 @@
                             <tr>
                                 <th>Nama</th>
                                 <th>Email</th>
-                                <th>Role</th>
+                                <th>Peran</th>
                                 <th style="text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -325,14 +325,14 @@
                                     <td>
                                         <span class="v14-pill {{ $u->role === 'admin' ? 'repair' : 'dispose' }}"
                                             style="text-transform: uppercase;">
-                                            {{ $u->role }}
+                                            {{ $u->role === 'admin' ? 'SUPERVISOR' : 'PETUGAS' }}
                                         </span>
                                     </td>
                                     <td style="text-align: center; white-space: nowrap;">
                                         <button type="button"
                                             onclick="openEditUser({{ $u->id }}, {{ Js::from($u->name) }}, {{ Js::from($u->email) }}, {{ Js::from($u->role) }})"
                                             style="background: rgba(0, 84, 166, 0.1); border: none; color: var(--v1-blue); padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; margin-right: 4px;">
-                                            Edit / Reset PW
+                                            Ubah / Reset Sandi
                                         </button>
 
                                         @if ($u->id !== auth()->id())
@@ -387,7 +387,7 @@
             document.getElementById('edit_sku_panel').style.display = 'none';
         }
 
-        // Live Search Instan Tabel SKU
+        // Pencarian Cepat Tabel SKU
         const skuSearchInput = document.getElementById('sku_live_search');
         if (skuSearchInput) {
             skuSearchInput.addEventListener('input', function() {

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WMS Pallet Monitor v2 — Gudang P2</title>
+    <title>WMS Pallet Monitor — Gudang P2</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -24,7 +24,7 @@
                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
                     <span
                         style="display: none; font-weight: 800; font-size: 14px; color: var(--v1-blue); letter-spacing: 0.04em;">INDOFOOD</span>
-                    <span class="v14-brand-badge">WMS P2</span>
+                    <span class="v14-brand-badge">GUDANG P2</span>
                 </div>
             </a>
 
@@ -32,7 +32,7 @@
             <nav class="v14-nav-center">
                 <a href="{{ route('dashboard') }}"
                     class="v14-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    Overview
+                    Ringkasan
                 </a>
                 <a href="{{ route('simulasi') }}"
                     class="v14-nav-link {{ request()->routeIs('simulasi') ? 'active' : '' }}">
@@ -49,7 +49,7 @@
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('master.index') }}"
                         class="v14-nav-link {{ request()->routeIs('master.*') ? 'active' : '' }}">
-                        Master P2
+                        Master Data
                     </a>
                 @endif
             </nav>
@@ -65,7 +65,7 @@
                         <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
                         <line x1="12" y1="17" x2="12.01" y2="17"></line>
                     </svg>
-                    SOP
+                    Panduan
                 </button>
 
                 <div class="v14-profile-pill">
@@ -78,7 +78,7 @@
                         </div>
                         <div
                             style="font-size: 10.5px; font-weight: 700; color: var(--v1-emerald); text-transform: uppercase;">
-                            {{ auth()->user()->role }} • WIB
+                            {{ auth()->user()->isAdmin() ? 'Supervisor' : 'Petugas' }} • WIB
                         </div>
                     </div>
                 </div>
@@ -96,9 +96,9 @@
     <!-- Main Shell: Floating Left Icon Dock (Desktop) + Workspace -->
     <div class="v14-shell">
         <aside class="v14-left-dock" title="Navigasi Halaman">
-            <!-- 1. Overview Dashboard -->
+            <!-- 1. Ringkasan Dashboard -->
             <a href="{{ route('dashboard') }}"
-                class="v14-dock-btn {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Overview Dashboard">
+                class="v14-dock-btn {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Ringkasan Dashboard">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -142,7 +142,7 @@
                 </svg>
             </a>
 
-            <!-- 5. Master P2 (Admin / Supervisor Only) -->
+            <!-- 5. Master Data P2 (Admin / Supervisor Only) -->
             @if (auth()->user()->isAdmin())
                 <a href="{{ route('master.index') }}"
                     class="v14-dock-btn {{ request()->routeIs('master.*') ? 'active' : '' }}"
@@ -157,9 +157,9 @@
                 </a>
             @endif
 
-            <!-- 6. Tombol Bantuan / Panduan SOP -->
+            <!-- 6. Tombol Bantuan / Panduan Operasional -->
             <button type="button" onclick="openSopModal()" class="v14-dock-btn"
-                title="Panduan Cepat Operasional (SOP)" style="border: none; cursor: pointer;">
+                title="Panduan Operasional Gudang P2" style="border: none; cursor: pointer;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
@@ -175,12 +175,12 @@
             <div class="v14-greeting-row">
                 <div>
                     <h1 class="v14-greeting-title">@yield('page_title', 'Selamat Datang, ' . auth()->user()->name)</h1>
-                    <p class="v14-greeting-sub">@yield('page_subtitle', 'Pantau ketersediaan fisik pallet dan kapasitas ruang Gudang Finished Goods P2 secara real-time.')</p>
+                    <p class="v14-greeting-sub">@yield('page_subtitle', 'Pantau ketersediaan fisik pallet dan kapasitas ruang Gudang Finished Goods P2 secara langsung.')</p>
                 </div>
-                <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span
                         style="background: var(--glass-surface-strong); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary);">
-                        {{ now()->translatedFormat('l, d F Y') }}
+                        {{ now()->locale('id')->translatedFormat('l, d F Y') }}
                     </span>
                     @yield('header_actions')
                 </div>
@@ -231,7 +231,7 @@
                 <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
                 <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
             </svg>
-            <span>Overview</span>
+            <span>Ringkasan</span>
         </a>
 
         <a href="{{ route('simulasi') }}" class="v14-mob-item {{ request()->routeIs('simulasi') ? 'active' : '' }}">
@@ -278,7 +278,7 @@
     </nav>
 
     <!-- ======================================================================
-         MODAL PANDUAN CEPAT OPERASIONAL (SOP GUDANG P2)
+         MODAL PANDUAN OPERASIONAL GUDANG P2
          ====================================================================== -->
     <div id="sop_modal" onclick="if(event.target === this) closeSopModal()"
         style="display: none; position: fixed; inset: 0; z-index: 999; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 20px;">
@@ -291,41 +291,41 @@
                         style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--v1-blue);">Standar
                         Operasional Sistem</span>
                     <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-top: 2px;">Panduan
-                        Cepat WMS Pallet Monitor P2</h2>
+                        Operasional Gudang P2</h2>
                 </div>
                 <button type="button" onclick="closeSopModal()"
                     style="background: rgba(15, 23, 42, 0.06); border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: 800; color: var(--text-secondary); cursor: pointer;">✕</button>
             </div>
 
-            <!-- 1. Prinsip Dual-Check -->
+            <!-- 1. Prinsip Pengecekan Ganda -->
             <div
                 style="background: rgba(0, 84, 166, 0.06); border: 1px solid rgba(0, 84, 166, 0.16); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;">
                 <div style="font-size: 13.5px; font-weight: 800; color: var(--v1-blue); margin-bottom: 4px;">1. Prinsip
-                    Dual-Check Gudang P2</div>
+                    Pengecekan Ganda (Fisik & Ruang)</div>
                 <p style="font-size: 12.8px; color: var(--text-secondary); line-height: 1.55;">
-                    Barang masuk hanya bisa diterima apabila <strong>keduanya terpenuhi</strong>: (a) <strong>Fisik
+                    Barang masuk hanya dapat diterima apabila <strong>keduanya terpenuhi</strong>: (a) <strong>Fisik
                         Pallet Kosong</strong> siap pakai mencukupi, DAN (b) <strong>Sisa Slot Ruang P2</strong> masih
-                    tersedia. Jika salah satu kurang atau di bawah 25%, sistem otomatis menyalakan peringatan dini di
-                    Dashboard.
+                    tersedia. Apabila salah satu menipis di bawah 25%, peringatan dini otomatis aktif di halaman
+                    Ringkasan.
                 </p>
             </div>
 
-            <!-- 2. Kamus 6 Jenis Aktivitas -->
+            <!-- 2. Kode Aktivitas -->
             <div style="margin-bottom: 16px;">
                 <div style="font-size: 13.5px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px;">2.
-                    Kode Aktivitas & Efek Otomatis ke Stok</div>
+                    Jenis Aktivitas & Dampak ke Stok</div>
                 <div
                     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 8px; font-size: 12.5px;">
                     <div
                         style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;">
-                        <span class="v14-pill in">MASUK (IN)</span>
-                        <div style="color: var(--text-secondary); margin-top: 5px;">Barang dari produksi masuk P2.
-                            Mengurangi pallet kosong & slot kosong.</div>
+                        <span class="v14-pill in">BARANG MASUK</span>
+                        <div style="color: var(--text-secondary); margin-top: 5px;">Penerimaan barang dari produksi ke
+                            Gudang P2. Mengurangi pallet kosong & slot kosong.</div>
                     </div>
                     <div
                         style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;">
-                        <span class="v14-pill out">KELUAR (OUT)</span>
-                        <div style="color: var(--text-secondary); margin-top: 5px;">Pengiriman / DO keluar P2.
+                        <span class="v14-pill out">BARANG KELUAR</span>
+                        <div style="color: var(--text-secondary); margin-top: 5px;">Pengiriman / DO keluar Gudang P2.
                             Mengembalikan pallet kosong & slot kosong.</div>
                     </div>
                     <div
@@ -336,20 +336,20 @@
                     </div>
                     <div
                         style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;">
-                        <span class="v14-pill damaged">RUSAK (BAD)</span>
+                        <span class="v14-pill damaged">PALLET RUSAK</span>
                         <div style="color: var(--text-secondary); margin-top: 5px;">Karantina pallet patah/rusak agar
-                            tidak ikut dihitung sebagai stok siap pakai.</div>
+                            tidak terhitung sebagai stok siap pakai.</div>
                     </div>
                     <div
                         style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;">
-                        <span class="v14-pill repair">REPAIR</span>
+                        <span class="v14-pill repair">PERBAIKAN</span>
                         <div style="color: var(--text-secondary); margin-top: 5px;">Pallet selesai diperbaiki dan
                             kembali masuk ke stok kosong siap pakai.</div>
                     </div>
                     <div
                         style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;">
                         <span class="v14-pill dispose">AFKIR</span>
-                        <div style="color: var(--text-secondary); margin-top: 5px;">Pemusnahan permanen pallet rusak
+                        <div style="color: var(--text-secondary); margin-top: 5px;">Penghapusan permanen pallet rusak
                             berat (mengurangi total aset P2).</div>
                     </div>
                 </div>
@@ -362,19 +362,19 @@
                     Kerja Harian & Serah Terima Shift</div>
                 <ol
                     style="font-size: 12.8px; color: var(--text-secondary); line-height: 1.6; padding-left: 18px; margin: 0;">
-                    <li>Gunakan menu <strong>Simulasi</strong> sebelum menerima kiriman besar untuk cek konversi karton
-                        → pallet.</li>
-                    <li>Catat setiap transaksi di menu <strong>Catat Aktivitas</strong> (Shift 1/2/3 otomatis terdeteksi
-                        sesuai jam WIB).</li>
-                    <li>Di akhir shift, buka menu <strong>Rekap & Laporan</strong> lalu klik <strong>Cetak
-                            Laporan</strong> untuk tanda tangan serah terima.</li>
+                    <li>Gunakan menu <strong>Simulasi</strong> sebelum menerima kiriman besar untuk mengecek konversi
+                        karton ke pallet.</li>
+                    <li>Catat setiap transaksi pada menu <strong>Catat Aktivitas</strong> (Shift 1/2/3 otomatis
+                        menyesuaikan jam WIB).</li>
+                    <li>Di akhir shift, buka menu <strong>Rekap & Laporan</strong> lalu pilih <strong>Cetak
+                            Laporan</strong> untuk berita acara serah terima.</li>
                 </ol>
             </div>
 
             <div style="display: flex; justify-content: flex-end; margin-top: 18px;">
                 <button type="button" onclick="closeSopModal()" class="v14-btn v14-btn-dark"
                     style="padding: 9px 20px; font-size: 13px;">
-                    Mengerti, Tutup Panduan
+                    Tutup Panduan
                 </button>
             </div>
         </div>

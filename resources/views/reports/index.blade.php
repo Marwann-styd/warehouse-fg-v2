@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('page_title', 'Rekap Pergerakan Pallet — Gudang P2')
-@section('page_subtitle', 'Ringkasan serah terima per shift, rekap per SKU, & ekspor laporan resmi Gudang P2.')
+@section('page_subtitle', 'Ringkasan serah terima per shift, rekap per kode SKU, dan ekspor laporan resmi Gudang P2.')
 
 @section('header_actions')
     <a href="{{ route('reports.export', ['start_date' => $startDate, 'end_date' => $endDate, 'shift' => $shift]) }}"
         class="v14-btn v14-btn-blue no-print" style="padding: 8px 15px; font-size: 12.5px;">
-        Export CSV
+        Unduh CSV
     </a>
     <button type="button" onclick="window.print()" class="v14-btn v14-btn-emerald no-print"
         style="padding: 8px 15px; font-size: 12.5px;">
@@ -25,7 +25,7 @@
                 <div>
                     <div
                         style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #475569;">
-                        Warehouse Finished Goods — Gudang P2
+                        Gudang Finished Goods P2
                     </div>
                     <h1 style="font-size: 17px; font-weight: 800; color: #0f172a; margin: 2px 0 0;">
                         BERITA ACARA & REKAP SERAH TERIMA PALLET
@@ -44,7 +44,7 @@
             <div
                 style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; background: #f8fafc; font-size: 11px;">
                 <div>
-                    <div style="color: #64748b;">Total Aset P2</div>
+                    <div style="color: #64748b;">Total Aset Pallet</div>
                     <strong class="mono" style="font-size: 13px;">{{ number_format($status->total_pallets) }} plt</strong>
                 </div>
                 <div>
@@ -181,12 +181,12 @@
         </div>
     @endif
 
-    <!-- Tabel Detail Log + Live Search -->
+    <!-- Tabel Rincian Riwayat + Pencarian Cepat -->
     <div class="v14-card">
         <div class="v14-card-header" style="flex-wrap: wrap; gap: 10px;">
-            <h2 class="v14-card-title">Detail Riwayat Pergerakan ({{ $logs->count() }} Baris)</h2>
-            <input type="text" id="log_live_search" placeholder="Cari SKU, petugas, atau keterangan..."
-                class="v14-input no-print" style="width: 260px; font-size: 12.5px; padding: 7px 12px;">
+            <h2 class="v14-card-title">Rincian Riwayat Pergerakan ({{ $logs->count() }} Transaksi)</h2>
+            <input type="text" id="log_live_search" placeholder="Cari kode SKU, petugas, atau keterangan..."
+                class="v14-input no-print" style="width: 270px; font-size: 12.5px; padding: 7px 12px;">
         </div>
         <div class="v14-table-wrap">
             <table class="v14-table" id="report_logs_table">
@@ -194,7 +194,7 @@
                     <tr>
                         <th>Tanggal</th>
                         <th>Shift</th>
-                        <th>Jenis</th>
+                        <th>Aktivitas</th>
                         <th>Kode SKU</th>
                         <th style="text-align: right;">Jumlah Pallet</th>
                         <th style="text-align: right;">Jumlah Karton</th>
@@ -226,7 +226,7 @@
                                     @break
 
                                     @case('REPAIR')
-                                        <span class="v14-pill repair">REPAIR</span>
+                                        <span class="v14-pill repair">PERBAIKAN</span>
                                     @break
 
                                     @case('DISPOSE')
@@ -246,7 +246,7 @@
                         @empty
                             <tr>
                                 <td colspan="8" style="padding: 36px; text-align: center; color: var(--text-muted);">
-                                    Tidak ada data pada rentang tanggal/shift ini.
+                                    Tidak ada data transaksi pada rentang tanggal dan shift ini.
                                 </td>
                             </tr>
                         @endforelse

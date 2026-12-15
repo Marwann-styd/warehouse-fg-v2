@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @section('page_title', 'Catat Aktivitas Gudang P2')
-@section('page_subtitle', 'Input pergerakan barang masuk, keluar/DO, penambahan aset pallet, kerusakan, repair, dan
-    afkir.')
+@section('page_subtitle', 'Pencatatan pergerakan barang masuk, pengiriman/DO, penambahan pallet baru, kerusakan,
+    perbaikan, dan afkir.')
 
 @section('header_actions')
-    <div style="display: flex; gap: 8px;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <span class="v14-pill in" style="padding: 6px 12px; font-size: 12px;">Pallet Kosong: <strong
                 class="mono">{{ $status->available_pallets }}</strong></span>
         <span class="v14-pill add" style="padding: 6px 12px; font-size: 12px;">Slot Kosong: <strong
@@ -15,10 +15,10 @@
 
 @section('content')
     <div style="display: grid; grid-template-columns: 1fr 1.65fr; gap: 20px; align-items: start;" class="v14-aktivitas-grid">
-        <!-- Form Input Aktivitas -->
+        <!-- Formulir Pencatatan Aktivitas -->
         <div class="v14-card">
             <div class="v14-card-header">
-                <h2 class="v14-card-title">Form Input Pergerakan Pallet</h2>
+                <h2 class="v14-card-title">Formulir Pencatatan Aktivitas</h2>
             </div>
 
             <form action="{{ route('logs.store') }}" method="POST"
@@ -28,16 +28,17 @@
                     <div>
                         <label class="v14-label">Jenis Aktivitas *</label>
                         <select name="type" id="form_type" required class="v14-select" style="font-weight: 700;">
-                            <option value="IN" {{ $selectedType === 'IN' ? 'selected' : '' }}>Barang Masuk (IN)</option>
-                            <option value="OUT" {{ $selectedType === 'OUT' ? 'selected' : '' }}>Barang Keluar / Kirim
-                                (OUT)</option>
+                            <option value="IN" {{ $selectedType === 'IN' ? 'selected' : '' }}>Barang Masuk</option>
+                            <option value="OUT" {{ $selectedType === 'OUT' ? 'selected' : '' }}>Barang Keluar /
+                                Pengiriman
+                            </option>
                             <option value="ADD_PALLET" {{ $selectedType === 'ADD_PALLET' ? 'selected' : '' }}>+ Tambah
-                                Pallet Baru (Aset)</option>
-                            <option value="DAMAGED" {{ $selectedType === 'DAMAGED' ? 'selected' : '' }}>Pallet Rusak (Bad)
+                                Pallet Baru</option>
+                            <option value="DAMAGED" {{ $selectedType === 'DAMAGED' ? 'selected' : '' }}>Pallet Rusak
                             </option>
-                            <option value="REPAIR" {{ $selectedType === 'REPAIR' ? 'selected' : '' }}>Pallet Selesai Repair
-                            </option>
-                            <option value="DISPOSE" {{ $selectedType === 'DISPOSE' ? 'selected' : '' }}>Afkir / Musnahkan
+                            <option value="REPAIR" {{ $selectedType === 'REPAIR' ? 'selected' : '' }}>Pallet Selesai
+                                Perbaikan</option>
+                            <option value="DISPOSE" {{ $selectedType === 'DISPOSE' ? 'selected' : '' }}>Afkir / Penghapusan
                                 Pallet</option>
                         </select>
                     </div>
@@ -52,9 +53,9 @@
                 </div>
 
                 <div>
-                    <label class="v14-label">Kode SKU (Opsional — Otomatis Hitung Pallet dari Karton)</label>
+                    <label class="v14-label">Kode SKU (Opsional — Hitung Otomatis dari Karton)</label>
                     <select name="product_id" id="form_sku" class="v14-select">
-                        <option value="" data-cpp="0">-- Tanpa SKU Spesifik --</option>
+                        <option value="" data-cpp="0">-- Tanpa Kode SKU Spesifik --</option>
                         @foreach ($products as $product)
                             <option value="{{ $product->id }}" data-cpp="{{ $product->cartons_per_pallet }}">
                                 {{ $product->sku_code }} - {{ $product->name }} ({{ $product->cartons_per_pallet }}
@@ -78,21 +79,22 @@
                 </div>
 
                 <div>
-                    <label class="v14-label">Keterangan / No. DO / Line Produksi</label>
-                    <input type="text" name="notes" placeholder="Contoh: Line Produksi 2 / DO-8812" class="v14-input">
+                    <label class="v14-label">Keterangan / No. DO / Jalur Produksi</label>
+                    <input type="text" name="notes" placeholder="Contoh: Jalur Produksi 2 / DO-8812" class="v14-input">
                 </div>
 
                 <button type="submit" class="v14-btn v14-btn-blue"
                     style="width: 100%; padding: 12px; margin-top: 4px; font-size: 13.5px;">
-                    Simpan & Update Stok P2
+                    Simpan & Perbarui Stok
                 </button>
             </form>
         </div>
 
-        <!-- Riwayat Input Hari Ini -->
+        <!-- Riwayat Pencatatan Hari Ini -->
         <div class="v14-card">
             <div class="v14-card-header">
-                <h2 class="v14-card-title">Log Input Hari Ini ({{ now()->format('d M Y') }})</h2>
+                <h2 class="v14-card-title">Catatan Aktivitas Hari Ini
+                    ({{ now()->locale('id')->translatedFormat('d M Y') }})</h2>
                 <a href="{{ route('reports.index') }}" class="v14-btn v14-btn-soft"
                     style="padding: 6px 13px; font-size: 12px;">
                     Lihat Semua Rekap →
@@ -105,7 +107,7 @@
                         <tr>
                             <th>Jam / Shift</th>
                             <th>Aktivitas</th>
-                            <th>SKU</th>
+                            <th>Kode SKU</th>
                             <th style="text-align: right;">Pallet</th>
                             <th>Keterangan</th>
                             <th style="text-align: center;">Aksi</th>
@@ -138,7 +140,7 @@
                                         @break
 
                                         @case('REPAIR')
-                                            <span class="v14-pill repair">REPAIR</span>
+                                            <span class="v14-pill repair">PERBAIKAN</span>
                                         @break
 
                                         @case('DISPOSE')
@@ -153,7 +155,7 @@
                                 <td style="font-size: 12.5px; color: var(--text-secondary);">{{ $log->notes ?? '-' }}</td>
                                 <td style="text-align: center;">
                                     <form action="{{ route('logs.destroy', $log) }}" method="POST"
-                                        onsubmit="return confirm('Batalkan log ini dan kembalikan stok?')">
+                                        onsubmit="return confirm('Batalkan catatan transaksi ini dan kembalikan stok?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

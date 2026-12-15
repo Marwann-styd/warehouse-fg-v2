@@ -1,17 +1,19 @@
 @extends('layouts.app')
 
-@section('page_title', 'Simulasi Kecukupan Pallet & Ruang P2')
-@section('page_subtitle', 'Hitung cepat apakah fisik pallet kosong dan slot Gudang P2 mencukupi sebelum barang masuk.')
+@section('page_title', 'Simulasi Kecukupan Pallet & Ruang')
+@section('page_subtitle',
+    'Hitung cepat ketersediaan fisik pallet kosong dan slot ruang Gudang P2 sebelum barang
+    masuk.')
 
 @section('header_actions')
     <a href="{{ route('aktivitas', ['type' => 'IN']) }}" class="v14-btn v14-btn-blue"
         style="padding: 8px 15px; font-size: 12.5px;">
-        Lanjut Input Barang Masuk →
+        Catat Barang Masuk →
     </a>
 @endsection
 
 @section('content')
-    <!-- Ringkasan Patokan Stok Real-Time P2 -->
+    <!-- Ringkasan Patokan Stok Gudang P2 -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 20px;">
         <div class="v14-mini-metric">
             <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -24,16 +26,16 @@
                 <span style="font-size: 13px; color: var(--text-muted); font-weight: 600;">pallet</span>
             </div>
             <div style="font-size: 12px; color: var(--text-secondary);">Dari total <strong
-                    class="mono">{{ $status->total_pallets }}</strong> aset pallet P2</div>
+                    class="mono">{{ $status->total_pallets }}</strong> aset pallet terdaftar</div>
         </div>
 
         <div class="v14-highlight-card">
             <div style="display: flex; align-items: center; justify-content: space-between;">
                 <span
                     style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.85;">Sisa
-                    Slot Ruang P2</span>
+                    Slot Ruang</span>
                 <span
-                    style="background: rgba(255,255,255,0.18); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;">{{ $status->warehouse_code }}</span>
+                    style="background: rgba(255,255,255,0.18); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;">TERSEDIA</span>
             </div>
             <div style="margin: 10px 0 4px;">
                 <span class="mono"
@@ -47,7 +49,7 @@
 
         <div class="v14-mini-metric">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-                <span style="font-size: 12.5px; font-weight: 700; color: var(--text-secondary);">Pallet Rusak (Bad)</span>
+                <span style="font-size: 12.5px; font-weight: 700; color: var(--text-secondary);">Pallet Rusak</span>
                 <span class="v14-pill damaged">Karantina</span>
             </div>
             <div style="margin: 10px 0 4px;">
@@ -65,8 +67,8 @@
             <h2 class="v14-card-title" style="font-size: 17px;">Kalkulator Simulasi Rencana Barang Masuk</h2>
         </div>
         <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
-            Pilih SKU produk jika ingin menghitung otomatis dari jumlah karton/dus, atau biarkan default untuk memasukkan
-            langsung jumlah pallet.
+            Pilih kode SKU produk untuk menghitung konversi otomatis dari jumlah karton/dus, atau biarkan pilihan awal
+            untuk memasukkan jumlah pallet secara langsung.
         </p>
 
         <div
@@ -74,7 +76,7 @@
             <div>
                 <label class="v14-label">1. Pilih Kode SKU (Opsional)</label>
                 <select id="calc_sku" class="v14-select">
-                    <option value="0">-- Input Langsung Jumlah Pallet --</option>
+                    <option value="0">-- Masukkan Langsung Jumlah Pallet --</option>
                     @foreach ($products as $product)
                         <option value="{{ $product->cartons_per_pallet }}">
                             {{ $product->sku_code }} - {{ $product->name }} ({{ $product->cartons_per_pallet }} ktn/plt)
@@ -84,16 +86,16 @@
             </div>
 
             <div>
-                <label id="calc_input_label" class="v14-label">2. Estimasi Barang Masuk (Pallet)</label>
+                <label id="calc_input_label" class="v14-label">2. Perkiraan Barang Masuk (Pallet)</label>
                 <input type="number" id="calc_qty" min="1" placeholder="Masukkan angka..." class="v14-input mono"
                     style="font-weight: 700; font-size: 15px;">
             </div>
         </div>
 
-        <!-- Hasil Analisis Dual-Check -->
+        <!-- Hasil Analisis Pengecekan Ganda -->
         <div id="calc_result_box"
             style="border-radius: 16px; padding: 18px 20px; border: 1.5px solid var(--border-subtle); background: rgba(255,255,255,0.65); font-size: 14px;">
-            <span style="color: var(--text-muted);">Ketik jumlah estimasi di atas untuk melihat hasil pengecekan fisik
+            <span style="color: var(--text-muted);">Ketik jumlah perkiraan di atas untuk melihat hasil pengecekan fisik
                 pallet dan slot ruang Gudang P2...</span>
         </div>
     </div>
@@ -116,7 +118,7 @@
                 resultBox.style.borderColor = 'var(--border-subtle)';
                 resultBox.style.color = 'var(--text-muted)';
                 resultBox.innerHTML =
-                    '<span>Ketik jumlah estimasi di atas untuk melihat hasil pengecekan fisik pallet dan slot ruang Gudang P2...</span>';
+                    '<span>Ketik jumlah perkiraan di atas untuk melihat hasil pengecekan fisik pallet dan slot ruang Gudang P2...</span>';
                 return;
             }
 
@@ -141,23 +143,23 @@
                 resultBox.innerHTML = `
                 ${conversionNote}
                 <div style="font-size: 16px; font-weight: 800; color: #047857; margin-bottom: 4px;">STATUS: CUKUP / AMAN UNTUK DITERIMA</div>
-                <div style="font-size: 13px;">Estimasi sisa setelah barang masuk: <strong class="mono">${remPallets} pallet kosong</strong> & <strong class="mono">${remSlots} slot ruang P2</strong>.</div>
+                <div style="font-size: 13px;">Perkiraan sisa setelah barang masuk: <strong class="mono">${remPallets} pallet kosong</strong> & <strong class="mono">${remSlots} slot ruang</strong>.</div>
             `;
             } else {
                 let reasons = [];
                 if (!palletEnough) reasons.push(
                     `Fisik pallet kosong kurang <strong class="mono">${neededPallets - availablePallets} pallet</strong>`
-                    );
+                );
                 if (!slotEnough) reasons.push(
-                    `Kapasitas slot Gudang P2 kurang <strong class="mono">${neededPallets - availableSlots} slot</strong>`
-                    );
+                    `Kapasitas slot ruang kurang <strong class="mono">${neededPallets - availableSlots} slot</strong>`
+                );
 
                 resultBox.style.background = 'rgba(255, 241, 242, 0.92)';
                 resultBox.style.borderColor = '#fb7185';
                 resultBox.style.color = '#881337';
                 resultBox.innerHTML = `
                 ${conversionNote}
-                <div style="font-size: 16px; font-weight: 800; color: #be123c; margin-bottom: 4px;">STATUS: TIDAK CUKUP / OVERLOAD</div>
+                <div style="font-size: 16px; font-weight: 800; color: #be123c; margin-bottom: 4px;">STATUS: TIDAK CUKUP / KAPASITAS PENUH</div>
                 <div style="font-size: 13px;">Kendala: ${reasons.join(' dan ')}.</div>
             `;
             }
@@ -165,8 +167,8 @@
 
         skuSelect.addEventListener('change', () => {
             inputLabel.textContent = parseInt(skuSelect.value) > 0 ?
-                '2. Estimasi Barang Masuk (Karton/Dus)' :
-                '2. Estimasi Barang Masuk (Pallet)';
+                '2. Perkiraan Barang Masuk (Karton/Dus)' :
+                '2. Perkiraan Barang Masuk (Pallet)';
             calculateSufficiency();
         });
 
