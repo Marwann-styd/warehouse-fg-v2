@@ -16,7 +16,6 @@
 
 @section('content')
     @php
-        // Hitung persentase ketersediaan fisik pallet & slot ruang P2
         $palletAvailPct =
             $status->total_pallets > 0 ? round(($status->available_pallets / $status->total_pallets) * 100, 1) : 0;
         $slotAvailPct =
@@ -24,14 +23,12 @@
                 ? round(($status->available_slots / $status->max_capacity_slots) * 100, 1)
                 : 0;
 
-        // Status level: 'critical' (< 15%), 'warning' (< 25%), 'safe' (>= 25%)
         $palletLevel = $palletAvailPct < 15 ? 'critical' : ($palletAvailPct < 25 ? 'warning' : 'safe');
         $slotLevel = $slotAvailPct < 15 ? 'critical' : ($slotAvailPct < 25 ? 'warning' : 'safe');
 
         $hasAlert = $palletLevel !== 'safe' || $slotLevel !== 'safe';
         $isCritical = $palletLevel === 'critical' || $slotLevel === 'critical';
 
-        // Terjemahan singkatan hari grafik mingguan ke Bahasa Indonesia
         $dayMapId = [
             'Sun' => 'Min',
             'Mon' => 'Sen',
@@ -43,9 +40,7 @@
         ];
     @endphp
 
-    <!-- ======================================================================
-             PERINGATAN DINI KAPASITAS GUDANG P2 (Muncul Jika Pallet / Slot < 25%)
-             ====================================================================== -->
+    <!-- PERINGATAN DINI KAPASITAS GUDANG P2 -->
     @if ($hasAlert)
         <div
             style="
@@ -76,11 +71,11 @@
                     </div>
                     <div style="font-size: 12.5px; color: {{ $isCritical ? '#be123c' : '#b45309' }}; margin-top: 2px;">
                         @if ($palletLevel !== 'safe')
-                            • Sisa fisik pallet kosong tinggal <strong class="mono">{{ $status->available_pallets }} plt
+                            - Sisa fisik pallet kosong tinggal <strong class="mono">{{ $status->available_pallets }} plt
                                 ({{ $palletAvailPct }}%)</strong>.
                         @endif
                         @if ($slotLevel !== 'safe')
-                            • Sisa slot ruang P2 tinggal <strong class="mono">{{ $status->available_slots }} slot
+                            - Sisa slot ruang P2 tinggal <strong class="mono">{{ $status->available_slots }} slot
                                 ({{ $slotAvailPct }}%)</strong>.
                         @endif
                     </div>
@@ -101,9 +96,7 @@
         </div>
     @endif
 
-    <!-- ======================================================================
-             BENTO GRID 3 KOLOM (Ringkasan Stok & Kapasitas Gudang P2)
-             ====================================================================== -->
+    <!-- BENTO GRID 3 KOLOM -->
     <div class="v14-bento-3col">
         <!-- KOLOM 1 (KIRI): Sisa Fisik Pallet Kosong -->
         <div class="v14-card"
@@ -132,7 +125,6 @@
                     Dari total aset <strong class="mono">{{ $status->total_pallets }}</strong> pallet terdaftar
                 </div>
 
-                <!-- 2 Tombol Aksi Cepat -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px;">
                     <a href="{{ route('aktivitas', ['type' => 'IN']) }}" class="v14-btn v14-btn-dark"
                         style="padding: 10px 12px;">
@@ -145,7 +137,6 @@
                 </div>
             </div>
 
-            <!-- Progress Bar Kapasitas Ruang P2 -->
             <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(15, 23, 42, 0.08);">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
                     <span style="font-weight: 600; color: var(--text-secondary);">Okupansi Ruang Penyimpanan</span>
@@ -170,7 +161,6 @@
 
         <!-- KOLOM 2 (TENGAH): Grid 2x2 Metrik Harian -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-            <!-- Kartu Highlight Sisa Slot Ruang -->
             <div class="v14-highlight-card"
                 style="{{ $slotLevel === 'critical' ? 'background: linear-gradient(145deg, #881337 0%, #e11d48 100%); box-shadow: 0 12px 26px rgba(225, 29, 72, 0.3);' : ($slotLevel === 'warning' ? 'background: linear-gradient(145deg, #78350f 0%, #d97706 100%); box-shadow: 0 12px 26px rgba(217, 119, 6, 0.28);' : '') }}">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -195,7 +185,6 @@
                 </div>
             </div>
 
-            <!-- Mini Card 2: Masuk Hari Ini -->
             <div class="v14-mini-metric">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                     <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">Masuk Hari Ini</span>
@@ -211,7 +200,6 @@
                 </div>
             </div>
 
-            <!-- Mini Card 3: Keluar Hari Ini -->
             <div class="v14-mini-metric">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                     <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">Keluar Hari Ini</span>
@@ -226,7 +214,6 @@
                 <div style="font-size: 11.5px; color: var(--text-muted);">Pengiriman / DO hari ini</div>
             </div>
 
-            <!-- Mini Card 4: Pallet Terpakai & Rusak -->
             <div class="v14-mini-metric">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                     <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">Pallet Terpakai</span>
@@ -279,9 +266,7 @@
         </div>
     </div>
 
-    <!-- ======================================================================
-             AKTIVITAS HARI INI (Tabel Log Transaksi Terbaru)
-             ====================================================================== -->
+    <!-- AKTIVITAS HARI INI -->
     <div class="v14-card">
         <div class="v14-card-header">
             <div>
@@ -311,7 +296,9 @@
                         <th style="text-align: right;">Pallet</th>
                         <th>Petugas</th>
                         <th>Keterangan</th>
-                        <th style="text-align: center;">Aksi</th>
+                        @if (auth()->user()->isAdmin())
+                            <th style="text-align: center;">Aksi</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -355,21 +342,24 @@
                                 {{ $log->pallet_qty }}</td>
                             <td style="font-size: 13px; font-weight: 500;">{{ $log->user->name }}</td>
                             <td style="font-size: 12.5px; color: var(--text-secondary);">{{ $log->notes ?? '-' }}</td>
-                            <td style="text-align: center;">
-                                <form action="{{ route('logs.destroy', $log) }}" method="POST"
-                                    onsubmit="return confirm('Batalkan catatan transaksi ini dan kembalikan stok?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                        style="background: none; border: none; color: var(--v1-rose); font-size: 12px; font-weight: 700; cursor: pointer;">
-                                        Batal
-                                    </button>
-                                </form>
-                            </td>
+                            @if (auth()->user()->isAdmin())
+                                <td style="text-align: center;">
+                                    <form action="{{ route('logs.destroy', $log) }}" method="POST"
+                                        onsubmit="return confirm('Batalkan catatan transaksi ini dan kembalikan stok?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                            style="background: none; border: none; color: var(--v1-rose); font-size: 12px; font-weight: 700; cursor: pointer;">
+                                            Batal
+                                        </button>
+                                    </form>
+                                </td>
+                            @endif
                         </tr>
                         @empty
                             <tr>
-                                <td colspan="7" style="padding: 36px; text-align: center; color: var(--text-muted);">
+                                <td colspan="{{ auth()->user()->isAdmin() ? 7 : 6 }}"
+                                    style="padding: 36px; text-align: center; color: var(--text-muted);">
                                     Belum ada aktivitas tercatat hari ini di Gudang P2.
                                 </td>
                             </tr>

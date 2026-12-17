@@ -30,8 +30,7 @@
                         <select name="type" id="form_type" required class="v14-select" style="font-weight: 700;">
                             <option value="IN" {{ $selectedType === 'IN' ? 'selected' : '' }}>Barang Masuk</option>
                             <option value="OUT" {{ $selectedType === 'OUT' ? 'selected' : '' }}>Barang Keluar /
-                                Pengiriman
-                            </option>
+                                Pengiriman</option>
                             <option value="ADD_PALLET" {{ $selectedType === 'ADD_PALLET' ? 'selected' : '' }}>+ Tambah
                                 Pallet Baru</option>
                             <option value="DAMAGED" {{ $selectedType === 'DAMAGED' ? 'selected' : '' }}>Pallet Rusak
@@ -110,7 +109,9 @@
                             <th>Kode SKU</th>
                             <th style="text-align: right;">Pallet</th>
                             <th>Keterangan</th>
-                            <th style="text-align: center;">Aksi</th>
+                            @if (auth()->user()->isAdmin())
+                                <th style="text-align: center;">Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -153,21 +154,24 @@
                                 <td class="mono" style="text-align: right; font-weight: 800; font-size: 14px;">
                                     {{ $log->pallet_qty }}</td>
                                 <td style="font-size: 12.5px; color: var(--text-secondary);">{{ $log->notes ?? '-' }}</td>
-                                <td style="text-align: center;">
-                                    <form action="{{ route('logs.destroy', $log) }}" method="POST"
-                                        onsubmit="return confirm('Batalkan catatan transaksi ini dan kembalikan stok?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                            style="background: none; border: none; color: var(--v1-rose); font-size: 12px; font-weight: 700; cursor: pointer;">
-                                            Batal
-                                        </button>
-                                    </form>
-                                </td>
+                                @if (auth()->user()->isAdmin())
+                                    <td style="text-align: center;">
+                                        <form action="{{ route('logs.destroy', $log) }}" method="POST"
+                                            onsubmit="return confirm('Batalkan catatan transaksi ini dan kembalikan stok?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                style="background: none; border: none; color: var(--v1-rose); font-size: 12px; font-weight: 700; cursor: pointer;">
+                                                Batal
+                                            </button>
+                                        </form>
+                                    </td>
+                                @endif
                             </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" style="padding: 36px; text-align: center; color: var(--text-muted);">
+                                    <td colspan="{{ auth()->user()->isAdmin() ? 6 : 5 }}"
+                                        style="padding: 36px; text-align: center; color: var(--text-muted);">
                                         Belum ada aktivitas tercatat hari ini di Gudang P2.
                                     </td>
                                 </tr>

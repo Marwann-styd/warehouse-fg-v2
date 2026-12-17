@@ -212,6 +212,11 @@ class DashboardController extends Controller
 
     public function destroyLog(DailyLog $log)
     {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        if (! $user || ! $user->isAdmin()) {
+            abort(403, 'Hanya Supervisor / Admin yang dapat membatalkan transaksi.');
+        }
         return DB::transaction(function () use ($log) {
             $status = WarehouseStatus::lockForUpdate()->firstOrFail();
             $qty = $log->pallet_qty;
